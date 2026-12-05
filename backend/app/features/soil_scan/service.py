@@ -5,6 +5,7 @@ import numpy as np
 import tensorflow as tf
 from PIL import Image
 
+from app.database import get_soil_collection
 from app.features.soil_scan.schemas import SoilSensorData
 
 
@@ -12,14 +13,17 @@ MODEL_PATH = Path(__file__).resolve().parent / "models" / "efficientnetb0_best.k
 
 CLASS_NAMES = ["Clay", "Loam", "Sand"]
 IMAGE_SIZE = (224, 224)
+SENSOR_FIELDS = (
+    "moisture",
+    "temperature",
+    "ec",
+    "ph",
+    "nitrogen",
+    "phosphorus",
+    "potassium",
+)
 
 _model = None
-
-DEMO_SENSOR_DATA = {
-    "ec": 1.24,
-    "moisture": 62.0,
-    "temperature": 28.4,
-}
 
 
 def get_model():
@@ -76,12 +80,30 @@ def fuse_features(
     return np.concatenate((image_batch, sensor_batch), axis=1)
 
 
-def get_demo_sensor_data() -> dict:
+def get_latest_sensor_data() -> dict:
+    sample = get_soil_collection().find_one(
+        {},
+        {"_id": 0, "sensorData": 1},
+        sort=[("timestamp", -1)],
+    )
+    sensor_data = sample.get("sensorData") if sample else None
+
+    if not isinstance(sensor_data, dict):
+        return {
+            "status": "unavailable",
+            "source": "unavailable",
+            "connected": False,
+            "sensor_data": {field: None for field in SENSOR_FIELDS},
+        }
+
     return {
         "status": "success",
-        "source": "demo",
-        "connected": False,
-        "sensor_data": DEMO_SENSOR_DATA.copy(),
+        "source": "esp32",
+        "connected": True,
+        "sensor_data": {
+            field: sensor_data.get(field)
+            for field in SENSOR_FIELDS
+        },
     }
 
 

@@ -465,6 +465,18 @@
   white-space: nowrap;
 }
 
+.ss-live-sensor {
+  padding: 6px 8px;
+  border: 1px solid #426d4e;
+  border-radius: 5px;
+  background: #1d3827;
+  color: #a5df96;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .45px;
+  white-space: nowrap;
+}
+
 .ss-iot-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
