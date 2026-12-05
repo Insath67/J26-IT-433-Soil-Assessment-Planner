@@ -16,9 +16,14 @@ import SoilScan from "./features/soil-scan/Page";
 import SoilHealth from "./features/soil-health/Page";
 import CropFinder from "./features/crop-finder/App";
 import FertilizerGuide from "./features/fertilizer-guide/Page";
+import SignIn from "./features/auth/SignIn";
+import SignUp from "./features/auth/SignUp";
+import AccountPage from "./features/auth/AccountPage";
+import ProtectedRoute from "./features/auth/ProtectedRoute";
 
 import "./shared/workspace.css";
 import "./shared/theme.css";
+import "./features/auth/auth.css";
 
 const PAGE_KEYS = {
   "/": "nav.home",
@@ -64,9 +69,16 @@ export default function App() {
       ? PAGE_KEYS["/fertilizer-guide"]
       : PAGE_KEYS[pathname];
 
-  const pageTitle = pageKey
-    ? t(pageKey)
-    : text.notFound;
+  const authPageKey = {
+    "/sign-in": "auth.signInTitle",
+    "/sign-up": "auth.signUpTitle",
+    "/account": "auth.accountTitle",
+  }[pathname];
+  const pageTitle = authPageKey
+    ? t(authPageKey)
+    : pageKey
+      ? t(pageKey)
+      : text.notFound;
 
   // Scroll to top when changing pages
   useEffect(() => {
@@ -122,6 +134,17 @@ export default function App() {
         <Route
           path="/fertilizer-guide/*"
           element={<FertilizerGuide />}
+        />
+
+        <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/sign-up" element={<SignUp />} />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
         />
 
         <Route

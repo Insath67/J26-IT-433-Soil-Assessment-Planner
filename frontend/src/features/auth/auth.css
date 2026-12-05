@@ -1,0 +1,144 @@
+.auth-page {
+  display: grid;
+  min-height: 55vh;
+  place-items: start center;
+  padding: 48px 20px;
+}
+
+.auth-card {
+  width: min(100%, 470px);
+  padding: 34px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 14px 40px #18372c0b;
+}
+
+.auth-card h1 {
+  margin: 8px 0 10px;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -.8px;
+}
+
+.auth-description,
+.auth-switch,
+.auth-hint {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.auth-form label {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.auth-form button {
+  min-height: 44px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-form button:hover:not(:disabled) {
+  filter: brightness(.94);
+}
+
+.auth-switch {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.auth-error,
+.auth-success {
+  margin-top: 16px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-error {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+
+.auth-success {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.account-details {
+  display: grid;
+  gap: 0;
+  margin-top: 24px;
+}
+
+.account-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.account-details dt {
+  color: var(--muted-foreground);
+}
+
+.account-details dd {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .header-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .auth-nav-controls {
+    gap: 2px;
+  }
+
+  .auth-nav-link {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .auth-card {
+    padding: 26px 21px;
+  }
+}

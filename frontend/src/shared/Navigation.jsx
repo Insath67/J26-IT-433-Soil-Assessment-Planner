@@ -4,9 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { modules } from './modules'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeToggle from './ThemeToggle'
+import { useAuth } from '../features/auth/useAuth'
 
 export default function Navigation() {
   const { t } = useTranslation()
+  const { user, logout, authError } = useAuth()
+
+  async function handleLogout() {
+    await logout()
+  }
 
   return (
     <header className="site-header">
@@ -48,8 +54,28 @@ export default function Navigation() {
         ))}
       </nav>
 <div className="header-controls">
+  {user ? (
+    <div className="auth-nav-controls">
+      <Link className="auth-nav-link" to="/account">
+        {t('auth.account')}
+      </Link>
+      <button className="auth-nav-link auth-nav-button" type="button" onClick={handleLogout}>
+        {t('auth.signOut')}
+      </button>
+    </div>
+  ) : (
+    <div className="auth-nav-controls">
+      <Link className="auth-nav-link" to="/sign-in">
+        {t('auth.signIn')}
+      </Link>
+      <Link className="auth-nav-link auth-nav-signup" to="/sign-up">
+        {t('auth.signUp')}
+      </Link>
+    </div>
+  )}
   <LanguageSwitcher />
   <ThemeToggle />
+  {authError && <span className="auth-nav-error" role="alert">{authError}</span>}
 </div>
       
     </header>
