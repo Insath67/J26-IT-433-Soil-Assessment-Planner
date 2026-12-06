@@ -6,10 +6,9 @@ from app.features.soil_scan.schemas import (
     SoilMultimodalResponse,
     SoilScanResponse,
     SoilSensorData,
-    SoilSensorDataResponse,
 )
 from app.features.soil_scan.service import (
-    get_demo_sensor_data,
+    get_latest_sensor_data,
     predict_multimodal,
     predict_soil,
 )
@@ -27,9 +26,9 @@ def status():
     }
 
 
-@router.get("/sensor-data", response_model=SoilSensorDataResponse)
+@router.get("/sensor-data")
 def sensor_data():
-    return get_demo_sensor_data()
+    return get_latest_sensor_data()
 
 
 @router.post("/predict", response_model=SoilScanResponse)

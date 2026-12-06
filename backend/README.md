@@ -28,12 +28,19 @@ The supplied Flask crop API was migrated to FastAPI. Its inference logic is in `
 | GET | `/api/crop-finder/metadata` | Features, samples, labels and ranges |
 | POST | `/api/crop-finder/predict` | Prediction + SHAP |
 | GET | `/api/fertilizer-guide/status` | Explicit not-implemented status |
+| POST | `/api/auth/register` | Register a normal user account |
+| POST | `/api/auth/login` | Sign in and issue an access token + refresh cookie |
+| POST | `/api/auth/refresh` | Rotate the refresh token and issue a new access token |
+| POST | `/api/auth/logout` | Revoke the refresh-token family and clear the cookie |
+| GET | `/api/auth/me` | Return the authenticated user's profile |
 
-Install requirements before starting, because the crop model loads when this app imports. No database is currently required.
+Install requirements before starting, because the crop model loads when this app imports. MongoDB is required at startup for soil data and authentication.
 
 ## Live weather
 
-Copy `.env.example` to `.env`, set your private `OPENWEATHER_API_KEY`, restart the API. `FRONTEND_ORIGINS` is a comma-separated allowlist for production or cross-origin browser requests. `.env` is ignored by Git. Never copy a real key into the frontend.
+Copy `.env.example` to `.env`, set `MONGODB_URI`, and generate a private `AUTH_JWT_SECRET` of at least 32 characters. Keep `AUTH_COOKIE_SECURE=true` in HTTPS deployments; set it to `false` only for local HTTP development. `AUTH_COOKIE_SAMESITE=lax` is recommended for same-site deployments; cross-site deployments require `none` together with `AUTH_COOKIE_SECURE=true`. `FRONTEND_ORIGINS` is a comma-separated allowlist for production or cross-origin browser requests. `.env` is ignored by Git. Never copy a real key into the frontend.
+
+Authentication is optional. Existing feature endpoints and ESP32 soil-sample ingestion remain public and do not require a farmer account. Public registration always assigns the `user` role. The API includes reusable role dependencies for future account-specific endpoints.
 
 ## Tests
 

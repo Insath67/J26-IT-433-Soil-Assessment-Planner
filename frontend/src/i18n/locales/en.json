@@ -65,5 +65,29 @@
     "reset": "Reset",
     "close": "Close",
     "error": "Something went wrong. Please try again."
+  },
+  "auth": {
+    "eyebrow": "YOUR SARU BIMA ACCOUNT",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out",
+    "createAccount": "Create account",
+    "signInTitle": "Welcome back",
+    "signUpTitle": "Create your account",
+    "accountTitle": "Your account",
+    "signInDescription": "Sign in to manage your account. All research tools remain available without signing in.",
+    "signUpDescription": "Create an optional account. You can continue using the research tools without one.",
+    "email": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordRequirement": "Use at least 12 characters.",
+    "passwordMismatch": "The passwords do not match.",
+    "registerSuccess": "Account created. You can now sign in.",
+    "working": "Please wait…",
+    "noAccount": "New to Saru Bima?",
+    "haveAccount": "Already have an account?",
+    "account": "Account",
+    "role": "Account role",
+    "memberSince": "Member since"
   }
 }

@@ -38,6 +38,14 @@ def get_soil_collection():
     return get_database()["soil_samples"]
 
 
+def get_users_collection():
+    return get_database()["users"]
+
+
+def get_auth_sessions_collection():
+    return get_database()["auth_sessions"]
+
+
 def test_connection():
     try:
         get_database()
@@ -49,7 +57,8 @@ def test_connection():
 
 
 def setup_database():
-    collection = get_soil_collection()
+    database = get_database()
+    collection = database["soil_samples"]
 
     collection.create_index(
         "sampleId",
@@ -57,6 +66,12 @@ def setup_database():
     )
 
     collection.create_index("timestamp")
+
+    database["users"].create_index("email", unique=True)
+    database["auth_sessions"].create_index("token_hash", unique=True)
+    database["auth_sessions"].create_index("user_id")
+    database["auth_sessions"].create_index("family_id")
+    database["auth_sessions"].create_index("expires_at", expireAfterSeconds=0)
 
     print("Soil sample indexes created!")
 

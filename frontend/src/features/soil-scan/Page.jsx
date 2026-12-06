@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Cpu,
   Droplets,
+  FlaskConical,
   Gauge,
   Info,
   Layers3,
@@ -60,11 +61,15 @@ function isMultimodalResponse(data) {
 }
 
 function isSensorDataResponse(data) {
+  const requiredFields = data?.source === 'esp32'
+    ? ['moisture', 'temperature', 'ec', 'ph', 'nitrogen', 'phosphorus', 'potassium']
+    : ['ec', 'moisture', 'temperature']
+
   return (
     data?.status === 'success' &&
-    ['demo', 'hardware'].includes(data.source) &&
+    ['demo', 'hardware', 'esp32'].includes(data.source) &&
     typeof data.connected === 'boolean' &&
-    ['ec', 'moisture', 'temperature'].every(
+    requiredFields.every(
       key => typeof data.sensor_data?.[key] === 'number' &&
         Number.isFinite(data.sensor_data[key])
     )
@@ -402,12 +407,17 @@ export default function Page() {
                     className={`ss-sensor-status${sensorData.connected || sensorData.source === 'demo' ? ' is-ready' : ''}`}
                   >
                     <i aria-hidden="true" />
-                    {sensorData.connected
-                      ? 'Sensor data ready'
+                    {sensorData.connected && sensorData.source === 'esp32'
+                      ? 'ESP32 Sensor Connected'
+                      : sensorData.connected
+                        ? 'Sensor data ready'
                       : sensorData.source === 'demo'
                         ? 'Demo values ready'
                         : 'Sensor unavailable'}
                   </span>
+                  {sensorData.connected && sensorData.source === 'esp32' && (
+                    <span className="ss-live-sensor">LIVE · ESP32 SN3002</span>
+                  )}
                   {sensorData.source === 'demo' && (
                     <span className="ss-demo-sensor">Demo sensor data</span>
                   )}
@@ -417,7 +427,52 @@ export default function Page() {
               {sensorError && <p className="ss-sensor-error" role="status">{sensorError}</p>}
 
               <div className="ss-iot-cards">
-                {[
+                {(sensorData.connected && sensorData.source === 'esp32'
+                  ? [
+                      {
+                        label: 'Moisture',
+                        value: sensorData.moisture,
+                        unit: '%',
+                        icon: Droplets,
+                      },
+                      {
+                        label: 'Temperature',
+                        value: sensorData.temperature,
+                        unit: '°C',
+                        icon: Thermometer,
+                      },
+                      {
+                        label: 'EC',
+                        value: sensorData.ec,
+                        unit: 'mS/cm',
+                        icon: Gauge,
+                      },
+                      {
+                        label: 'pH',
+                        value: sensorData.ph,
+                        unit: '',
+                        icon: FlaskConical,
+                      },
+                      {
+                        label: 'Nitrogen (N)',
+                        value: sensorData.nitrogen,
+                        unit: 'mg/kg',
+                        icon: FlaskConical,
+                      },
+                      {
+                        label: 'Phosphorus (P)',
+                        value: sensorData.phosphorus,
+                        unit: 'mg/kg',
+                        icon: FlaskConical,
+                      },
+                      {
+                        label: 'Potassium (K)',
+                        value: sensorData.potassium,
+                        unit: 'mg/kg',
+                        icon: FlaskConical,
+                      },
+                    ]
+                  : [
                   {
                     label: 'Electrical Conductivity',
                     value: sensorData.ec,
@@ -436,7 +491,7 @@ export default function Page() {
                     unit: '°C',
                     icon: Thermometer,
                   },
-                ].map(sensor => {
+                ]).map(sensor => {
                   const Icon = sensor.icon
                   return (
                     <article className="ss-iot-card" key={sensor.label}>

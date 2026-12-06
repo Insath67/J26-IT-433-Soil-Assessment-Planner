@@ -20,16 +20,70 @@ class SoilScanApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app)
 
-    def test_sensor_data_is_explicitly_demo(self):
-        response = self.client.get("/api/soil-scan/sensor-data")
+    @patch("app.main.setup_database")
+    @patch("app.features.soil_scan.service.get_soil_collection")
+    def test_sensor_data_returns_latest_esp32_reading(
+        self, get_soil_collection, setup_database
+    ):
+        readings = {
+            "moisture": 62.0,
+            "temperature": 28.4,
+            "ec": 1.24,
+            "ph": 6.4,
+            "nitrogen": 42.0,
+            "phosphorus": 28.0,
+            "potassium": 55.0,
+        }
+        get_soil_collection.return_value.find_one.return_value = {
+            "sensorData": readings,
+        }
+
+        with TestClient(app) as client:
+            response = client.get("/api/soil-scan/sensor-data")
 
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data["source"], "demo")
-        self.assertFalse(data["connected"])
         self.assertEqual(
-            data["sensor_data"],
-            {"ec": 1.24, "moisture": 62.0, "temperature": 28.4},
+            response.json(),
+            {
+                "status": "success",
+                "source": "esp32",
+                "connected": True,
+                "sensor_data": readings,
+            },
+        )
+        get_soil_collection.return_value.find_one.assert_called_once_with(
+            {},
+            {"_id": 0, "sensorData": 1},
+            sort=[("timestamp", -1)],
+        )
+
+    @patch("app.main.setup_database")
+    @patch("app.features.soil_scan.service.get_soil_collection")
+    def test_sensor_data_is_unavailable_without_a_stored_reading(
+        self, get_soil_collection, setup_database
+    ):
+        get_soil_collection.return_value.find_one.return_value = None
+
+        with TestClient(app) as client:
+            response = client.get("/api/soil-scan/sensor-data")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "status": "unavailable",
+                "source": "unavailable",
+                "connected": False,
+                "sensor_data": {
+                    "moisture": None,
+                    "temperature": None,
+                    "ec": None,
+                    "ph": None,
+                    "nitrogen": None,
+                    "phosphorus": None,
+                    "potassium": None,
+                },
+            },
         )
 
     @patch("app.features.soil_scan.router.predict_soil", return_value=IMAGE_PREDICTION)
