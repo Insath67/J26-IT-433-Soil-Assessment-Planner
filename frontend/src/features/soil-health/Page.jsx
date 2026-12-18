@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import Dashboard from "./pages/Dashboard";
@@ -5,6 +6,7 @@ import NewAnalysis from "./pages/NewAnalysis";
 import AnalysisResult from "./pages/AnalysisResult";
 import History from "./pages/History";
 import DeviceStatus from "./pages/DeviceStatus";
+import IoTFertility from "./pages/IoTFertility";
 
 import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
@@ -42,6 +44,11 @@ export default function Page() {
             <Route
               path="device"
               element={<DeviceStatus />}
+            />
+
+            <Route
+              path="iot-analysis"
+              element={<IoTFertility />}
             />
           </Routes>
         </main>

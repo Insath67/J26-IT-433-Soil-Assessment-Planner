@@ -58,6 +58,20 @@ function Sidebar() {
           <span className="nav-tag">AI</span>
         </NavLink>
 
+        
+        <NavLink
+          to="/soil-health/iot-analysis"
+          className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }
+      >
+      <div className="nav-item-left">
+        <Sprout size={19} />
+        <span>IoT Fertility Analysis</span>
+     </div>
+     <span className="nav-tag">IoT</span>
+    </NavLink>
+
         <NavLink
           to="/soil-health/history"
           className={({ isActive }) =>
