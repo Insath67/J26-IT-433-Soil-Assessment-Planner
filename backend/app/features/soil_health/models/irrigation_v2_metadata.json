@@ -1,0 +1,40 @@
+{
+    "model_name": "Gradient Boosting",
+    "version": "2.0",
+    "features": [
+        "soil_moisture",
+        "soil_temperature"
+    ],
+    "target": "irrigation",
+    "class_mapping": {
+        "0": "Irrigation OFF",
+        "1": "Irrigation ON"
+    },
+    "class_mapping_verified": false,
+    "feature_units_verified": false,
+    "training_records": 2850,
+    "testing_records": 718,
+    "training_feature_ranges": {
+        "soil_moisture": {
+            "min": 0.0,
+            "max": 82.0
+        },
+        "soil_temperature": {
+            "min": 12.0,
+            "max": 25.0
+        }
+    },
+    "selection_metric": "macro_f1",
+    "validation_method": "TimeSeriesSplit with 20-record gap",
+    "test_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "irrigation_on_recall": 1.0,
+        "roc_auc": 1.0,
+        "average_precision": 1.0
+    },
+    "deployment_validated": false
+}

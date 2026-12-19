@@ -1,0 +1,126 @@
+{
+    "model_name": "Random Forest",
+    "features": [
+        "soil_resistance",
+        "temperature_C",
+        "humidity_pct",
+        "rain_flag"
+    ],
+    "classes": [
+        0,
+        1
+    ],
+    "class_mapping": {
+        "0": "Pump OFF",
+        "1": "Pump ON"
+    },
+    "prediction_target": "Historical pump operation",
+    "training_records": 12902,
+    "testing_records": 3226,
+    "training_start": "2023-01-04 00:00:00",
+    "training_end": "2024-08-19 13:00:00",
+    "testing_start": "2024-08-19 14:00:00",
+    "testing_end": "2024-12-31 23:00:00",
+    "selection_metric": "macro_f1",
+    "validation_method": "TimeSeriesSplit",
+    "cross_validation_folds": 5,
+    "cross_validation_results": [
+        {
+            "model": "Random Forest",
+            "accuracy": 0.5035004730368968,
+            "accuracy_std": 0.0026354566276601955,
+            "precision": 0.5031496500369416,
+            "precision_std": 0.0030792714121362424,
+            "recall": 0.5031476815977303,
+            "recall_std": 0.003077157327786001,
+            "f1_score": 0.5029123555095664,
+            "f1_score_std": 0.0030515038249155613,
+            "roc_auc": 0.5024403338522145,
+            "roc_auc_std": 0.007149467318952055
+        },
+        {
+            "model": "Gradient Boosting",
+            "accuracy": 0.5028382213812677,
+            "accuracy_std": 0.008844651574282101,
+            "precision": 0.5021483513784412,
+            "precision_std": 0.008063267982324594,
+            "recall": 0.5019751042206626,
+            "recall_std": 0.0078029292226617876,
+            "f1_score": 0.5005939442944042,
+            "f1_score_std": 0.00636161386935829,
+            "roc_auc": 0.5009476144540134,
+            "roc_auc_std": 0.005700474006221856
+        },
+        {
+            "model": "XGBoost",
+            "accuracy": 0.4926206244087038,
+            "accuracy_std": 0.005229999985273524,
+            "precision": 0.49161147345581335,
+            "precision_std": 0.005821866710926437,
+            "recall": 0.49168935492669963,
+            "recall_std": 0.005739224077248092,
+            "f1_score": 0.49122233273688815,
+            "f1_score_std": 0.006142303611507387,
+            "roc_auc": 0.4894150225391627,
+            "roc_auc_std": 0.009626416072041327
+        },
+        {
+            "model": "Voting Ensemble",
+            "accuracy": 0.49962157048249767,
+            "accuracy_std": 0.0066589079866670765,
+            "precision": 0.4988808152784471,
+            "precision_std": 0.006855215237766236,
+            "recall": 0.49889244061607857,
+            "recall_std": 0.006850137874383528,
+            "f1_score": 0.49853046437208925,
+            "f1_score_std": 0.006948120664178458,
+            "roc_auc": 0.49761995068375076,
+            "roc_auc_std": 0.007164510826361208
+        }
+    ],
+    "test_metrics": {
+        "accuracy": 0.4931804091754495,
+        "precision": 0.49289660402303115,
+        "recall": 0.492928650362754,
+        "f1_score": 0.4924663950267671,
+        "roc_auc": 0.4930533800989766
+    },
+    "classification_report": {
+        "Pump OFF": {
+            "precision": 0.49709639953542395,
+            "recall": 0.5267692307692308,
+            "f1-score": 0.5115028383627129,
+            "support": 1625.0
+        },
+        "Pump ON": {
+            "precision": 0.4886968085106383,
+            "recall": 0.4590880699562773,
+            "f1-score": 0.47342995169082125,
+            "support": 1601.0
+        },
+        "accuracy": 0.4931804091754495,
+        "macro avg": {
+            "precision": 0.49289660402303115,
+            "recall": 0.492928650362754,
+            "f1-score": 0.4924663950267671,
+            "support": 3226.0
+        },
+        "weighted avg": {
+            "precision": 0.4929278486269671,
+            "recall": 0.4931804091754495,
+            "f1-score": 0.492608017667828,
+            "support": 3226.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            856,
+            769
+        ],
+        [
+            866,
+            735
+        ]
+    ],
+    "field_validation_completed": false
+}
