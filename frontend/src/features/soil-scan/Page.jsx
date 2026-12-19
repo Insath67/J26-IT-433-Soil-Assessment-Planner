@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Activity,
   AlertCircle,
@@ -72,6 +73,7 @@ function isSensorDataResponse(data) {
 }
 
 export default function Page() {
+  const navigate = useNavigate()
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
   const [result, setResult] = useState(null)
@@ -88,6 +90,18 @@ export default function Page() {
     source: 'demo',
   })
   const [sensorError, setSensorError] = useState('')
+
+  const canAnalyzeFertility =
+    sensorData.connected === true &&
+    sensorData.source === 'esp32' &&
+    ['ph', 'nitrogen', 'phosphorus', 'potassium'].every(
+      key =>
+        typeof sensorData[key] === 'number' &&
+        Number.isFinite(sensorData[key]) &&
+        sensorData[key] >= 0
+    ) &&
+    sensorData.ph <= 14
+
   const fileInputRef = useRef(null)
   const uploadRef = useRef(null)
 
@@ -452,6 +466,48 @@ export default function Page() {
                   )
                 })}
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!canAnalyzeFertility) return
+                  navigate('/soil-fertility', {
+                    state: {
+                      sensorData: {
+                        ph: sensorData.ph,
+                        nitrogen: sensorData.nitrogen,
+                        phosphorus: sensorData.phosphorus,
+                        potassium: sensorData.potassium,
+                        ec: sensorData.ec,
+                        moisture: sensorData.moisture,
+                        temperature: sensorData.temperature,
+                        source: sensorData.source,
+                        connected: sensorData.connected,
+                      },
+                    },
+                  })
+                }}
+                disabled={!canAnalyzeFertility}
+                style={{
+                  marginTop: '20px',
+                  padding: '12px 24px',
+                  background: '#166534',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontWeight: '600',
+                  cursor: canAnalyzeFertility ? 'pointer' : 'not-allowed',
+                  opacity: canAnalyzeFertility ? 1 : 0.5,
+                }}
+              >
+                Analyze Soil Fertility →
+              </button>
+
+              {!canAnalyzeFertility && (
+                <p style={{ marginTop: '10px', fontSize: '13px' }}>
+                  Waiting for valid IoT sensor readings.
+                </p>
+              )}
             </section>
 
             <div className="ss-section-heading">

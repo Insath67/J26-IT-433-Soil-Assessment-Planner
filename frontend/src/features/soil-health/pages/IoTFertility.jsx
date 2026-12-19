@@ -177,6 +177,146 @@ export default function IoTFertility() {
         }}
       >
         <h2>ML-Based Fertility Prediction</h2>
+
+{/* Nutrient Status Analysis */}
+
+<div
+  style={{
+    marginTop: 25,
+    padding: 25,
+    border: "1px solid #9ca3af",
+    borderRadius: 12,
+  }}
+>
+  <h2>Nutrient Status Analysis</h2>
+
+  <p>
+    Comparison against prototype soil reference ranges.
+  </p>
+
+  <div style={{ overflowX: "auto" }}>
+    <table
+      style={{
+        width: "100%",
+        borderCollapse: "collapse",
+        marginTop: 20,
+      }}
+    >
+      <thead>
+        <tr>
+          {[
+            "Parameter",
+            "Reading",
+            "Reference Range",
+            "Status",
+            "Score",
+          ].map((heading) => (
+            <th
+              key={heading}
+              style={{
+                padding: 12,
+                textAlign: "left",
+                borderBottom: "1px solid #9ca3af",
+              }}
+            >
+              {heading}
+            </th>
+          ))}
+        </tr>
+      </thead>
+
+      <tbody>
+        {fertility.nutrientAnalysis.map((item) => (
+          <tr key={item.parameter}>
+            <td style={{ padding: 12 }}>
+              {item.name}
+            </td>
+
+            <td style={{ padding: 12 }}>
+              {item.value} {item.unit}
+            </td>
+
+            <td style={{ padding: 12 }}>
+              {item.minimum} - {item.maximum}
+            </td>
+
+            <td
+              style={{
+                padding: 12,
+                fontWeight: 600,
+                color:
+                  item.status === "Suitable"
+                    ? "#16a34a"
+                    : item.status === "Excess"
+                    ? "#d97706"
+                    : "#dc2626",
+              }}
+            >
+              {item.status}
+            </td>
+
+            <td style={{ padding: 12 }}>
+              {item.score}/100
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{/* Limiting Parameter Analysis */}
+
+<div
+  style={{
+    marginTop: 25,
+    padding: 25,
+    border: "1px solid #9ca3af",
+    borderRadius: 12,
+  }}
+>
+  <h2>Limiting Parameter Analysis</h2>
+
+  <h3 style={{ marginTop: 15 }}>
+    Nutrient Deficiencies
+  </h3>
+
+  <p>
+    {fertility.deficiencies.length > 0
+      ? fertility.deficiencies.join(", ")
+      : "No deficiencies identified"}
+  </p>
+
+  <h3 style={{ marginTop: 15 }}>
+    Nutrient Excesses
+  </h3>
+
+  <p>
+    {fertility.excesses.length > 0
+      ? fertility.excesses.join(", ")
+      : "No excess levels identified"}
+  </p>
+
+  <h3 style={{ marginTop: 15 }}>
+    Limiting Parameters
+  </h3>
+
+  <p>
+    {fertility.limitingParameters.length > 0
+      ? fertility.limitingParameters.join(", ")
+      : "No limiting parameters identified"}
+  </p>
+
+  <p style={{ marginTop: 15 }}>
+    {fertility.message}
+  </p>
+
+  <small>
+    Research prototype. Reference ranges require
+    agricultural validation.
+  </small>
+</div>
+
         <p>Model training pending.</p>
       </div>
 
