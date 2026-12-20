@@ -1,0 +1,241 @@
+=======================================================
+IRRIGATION V2 OVERLAP AUDIT
+=======================================================
+Cleaned records: 3588
+Final training records: 2850
+Testing records: 718
+Training end: 2023-01-05 02:26:00
+Testing start: 2023-01-05 03:29:00
+
+Unique training combinations: 225
+Unique testing combinations: 92
+Overlapping combinations: 17
+
+Previously seen test records: 221
+Unseen test records: 497
+Test record overlap percentage: 30.78
+
+Testing class distribution:
+irrigation
+0.0    399
+1.0    319
+Name: count, dtype: int64
+
+Unseen testing class distribution:
+irrigation
+0.0    394
+1.0    103
+Name: count, dtype: int64
+=======================================================
+
+=======================================================
+UNSEEN DATA MODEL EVALUATION
+=======================================================
+Model: GradientBoostingClassifier
+Unseen records: 497
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro Precision: 100.0
+Macro Recall: 100.0
+Macro F1 Score: 100.0
+
+Confusion Matrix:
+[[394   0]
+ [  0 103]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+     Class 0       1.00      1.00      1.00       394
+     Class 1       1.00      1.00      1.00       103
+
+    accuracy                           1.00       497
+   macro avg       1.00      1.00      1.00       497
+weighted avg       1.00      1.00      1.00       497
+
+=======================================================
+
+=======================================================
+DECISION TREE BASELINE VALIDATION
+=======================================================
+
+Tree Depth: 1
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Tree Depth: 2
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Tree Depth: 3
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Decision Rules:
+|--- soil_moisture <= 49.50
+|   |--- soil_temperature <= 19.50
+|   |   |--- class: 1
+|   |--- soil_temperature >  19.50
+|   |   |--- soil_moisture <= 8.00
+|   |   |   |--- class: 1
+|   |   |--- soil_moisture >  8.00
+|   |   |   |--- class: 0
+|--- soil_moisture >  49.50
+|   |--- soil_moisture <= 68.50
+|   |   |--- soil_temperature <= 19.50
+|   |   |   |--- class: 0
+|   |   |--- soil_temperature >  19.50
+|   |   |   |--- class: 0
+|   |--- soil_moisture >  68.50
+|   |   |--- soil_moisture <= 71.50
+|   |   |   |--- class: 0
+|   |   |--- soil_moisture >  71.50
+|   |   |   |--- class: 0
+
+
+Tree Depth: 4
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Tree Depth: 5
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+=======================================================
+
+=======================================================
+FULL TEST SET BASELINE COMPARISON
+=======================================================
+Testing records: 718
+
+Tree Depth: 1
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Single Threshold Rule:
+|--- soil_moisture <= 49.50
+|   |--- class: 1
+|--- soil_moisture >  49.50
+|   |--- class: 0
+
+
+Tree Depth: 2
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Tree Depth: 3
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Tree Depth: 4
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+
+Tree Depth: 5
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1 Score: 100.0
+=======================================================
+
+=======================================================
+TEMPORAL STABILITY VALIDATION
+=======================================================
+
+FOLD 1
+Training records: 578
+Validation records: 598
+Training classes: {0: 485, 1: 93}
+Validation classes: {0: 591, 1: 7}
+
+Model: Decision Tree Depth 1
+Accuracy: 98.83
+Balanced Accuracy: 50.0
+Macro F1: 49.71
+Learned feature: Soil Moisture
+Learned threshold: 49.5
+
+Model: Gradient Boosting
+Accuracy: 93.14
+Balanced Accuracy: 96.53
+Macro F1: 60.93
+
+FOLD 2
+Training records: 1176
+Validation records: 598
+Training classes: {0: 1076, 1: 100}
+Validation classes: {0: 577, 1: 21}
+
+Model: Decision Tree Depth 1
+Accuracy: 96.49
+Balanced Accuracy: 50.0
+Macro F1: 49.11
+Learned feature: Soil Moisture
+Learned threshold: 49.5
+
+Model: Gradient Boosting
+Accuracy: 98.33
+Balanced Accuracy: 96.84
+Macro F1: 89.56
+
+FOLD 3
+Training records: 1774
+Validation records: 598
+Training classes: {0: 1653, 1: 121}
+Validation classes: {0: 597, 1: 1}
+
+Model: Decision Tree Depth 1
+Accuracy: 99.83
+Balanced Accuracy: 50.0
+Macro F1: 49.96
+Learned feature: Soil Moisture
+Learned threshold: 49.5
+
+Model: Gradient Boosting
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1: 100.0
+
+FOLD 4
+Training records: 2372
+Validation records: 598
+Training classes: {0: 2250, 1: 122}
+Validation classes: {0: 420, 1: 178}
+
+Model: Decision Tree Depth 1
+Accuracy: 70.23
+Balanced Accuracy: 50.0
+Macro F1: 41.26
+Learned feature: Soil Moisture
+Learned threshold: 49.5
+
+Model: Gradient Boosting
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1: 100.0
+
+FOLD 5
+Training records: 2970
+Validation records: 598
+Training classes: {0: 2670, 1: 300}
+Validation classes: {0: 307, 1: 291}
+
+Model: Decision Tree Depth 1
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1: 100.0
+Learned feature: Soil Moisture
+Learned threshold: 49.5
+
+Model: Gradient Boosting
+Accuracy: 100.0
+Balanced Accuracy: 100.0
+Macro F1: 100.0
+=======================================================

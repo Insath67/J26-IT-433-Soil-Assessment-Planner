@@ -17,6 +17,7 @@ from app.features.soil_health.ml_router import router as soil_ml_router
 from app.features.soil_health.soil_type_router import router as soil_type_router
 from contextlib import asynccontextmanager
 from app.database import setup_database
+from app.features.soil_health.prediction_router import router as prediction_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,7 +25,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="Kegalle Agriculture Research API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=os.getenv("FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","), allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("FRONTEND_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","), allow_methods=["GET", "POST", "DELETE"], allow_headers=["Content-Type"])
 for router in [
     scan_router,
     health_router,
@@ -47,3 +48,5 @@ async def validation_error(request: Request, error: RequestValidationError):
 async def internal_error(request: Request, error: Exception):
     logging.error("API operation failed: %s", type(error).__name__)
     return JSONResponse({"status": "error", "message": "The operation failed. Check the backend terminal and model files."}, status_code=500)
+
+app.include_router(prediction_router, prefix="/api")

@@ -1,4 +1,14 @@
-const API_BASE = import.meta.env.VITE_API_URL || `${(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')}/soil-health`;
+const configuredApiRoot = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "/api"
+).replace(/\/+$/, "");
+
+const API_BASE = configuredApiRoot.endsWith("/api/soil-health")
+  ? configuredApiRoot
+  : configuredApiRoot.endsWith("/api")
+    ? `${configuredApiRoot}/soil-health`
+    : `${configuredApiRoot}/api/soil-health`;
 
 async function request(path, options = {}) {
   const controller = new AbortController();
@@ -13,7 +23,7 @@ async function request(path, options = {}) {
       },
       signal: controller.signal,
     });
-    const data = await response.json();
+    const data = response.status === 204 ? null : await response.json();
 
     if (!response.ok) {
       const error = new Error(data.detail || "API request failed");
@@ -47,11 +57,21 @@ export const getLatestSoilReading = () => {
 };
 
 export const getSoilSampleById = (id) => {
-  return api.get(`/soil/${id}`);
+  return api.get(`/soil/${encodeURIComponent(id)}`);
 };
 
 export const createSoilSample = (data) => {
   return api.post("/soil", data);
+};
+
+export const predictSoilType = (data) => {
+  return api.post("/soil-type/predict", data);
+};
+
+export const deleteSoilSample = (id) => {
+  return request(`/samples/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 };
 
 

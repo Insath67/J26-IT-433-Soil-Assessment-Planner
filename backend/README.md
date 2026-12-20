@@ -23,13 +23,22 @@ The supplied Flask crop API was migrated to FastAPI. Its inference logic is in `
 | GET | `/api/soil-scan/sensor-data` | Clearly marked demo sensor readings |
 | POST | `/api/soil-scan/predict` | Existing image-only EfficientNetB0 prediction |
 | POST | `/api/soil-scan/predict-multimodal` | Image prediction + validated sensor inputs; fusion is not trained |
-| GET | `/api/soil-health/status` | Explicit not-implemented status |
+| GET | `/api/soil-health/status` | Soil Health module status |
+| GET | `/api/soil-health/samples` | MongoDB-backed sample history |
+| POST | `/api/soil-health/samples` | Save/update a soil sample |
+| DELETE | `/api/soil-health/samples/{sample_id}` | Delete a saved sample |
+| GET | `/api/soil-health/analysis/{sample_id}` | Prototype soil analysis without field prescriptions |
+| GET | `/api/soil-health/device/status` | Device status (`unconfigured` until live integration exists) |
+| GET | `/api/soil-health/sensors/latest` | Latest recorded readings; 404 when none exist |
+| POST | `/api/soil-health/predict/fertility` | Fertility ML prediction and SHAP explanation |
+| POST | `/api/soil-health/predict/irrigation` | Irrigation ML prediction and SHAP explanation |
+| POST | `/api/soil-health/predict/combined` | Both ML predictions |
 | GET | `/api/crop-finder/health` | Crop model/weather configuration |
 | GET | `/api/crop-finder/metadata` | Features, samples, labels and ranges |
 | POST | `/api/crop-finder/predict` | Prediction + SHAP |
 | GET | `/api/fertilizer-guide/status` | Explicit not-implemented status |
 
-Install requirements before starting, because the crop model loads when this app imports. No database is currently required.
+Install requirements before starting, because the crop model loads when this app imports. Soil Health storage requires `MONGODB_URI` in `backend/.env`; set `MONGODB_DB` to override the default database name. The API checks the MongoDB connection during startup.
 
 ## Live weather
 
@@ -39,6 +48,6 @@ Copy `.env.example` to `.env`, set your private `OPENWEATHER_API_KEY`, restart t
 
 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 
-The tests use FastAPI TestClient, the real supplied model and mocked external weather. They check all five crops and SHAP additivity, input validation, range warnings, metadata, missing API key and member routes. A fresh environment is required on each machine; do not copy `.venv` between folders/computers.
+The tests use FastAPI TestClient, mocked external weather, and an in-memory collection for soil-health storage flows. They check crop and fertilizer behavior, soil sample CRUD, model class-label handling, and prediction contracts. These tests do not validate a deployed MongoDB connection, live ESP32/Member 1 integration, or agricultural field performance. A fresh environment is required on each machine; do not copy `.venv` between folders/computers.
 
 For the leader's backend-only repo, copy this folder's contents into that clone, excluding .venv, .env and __pycache__. Keep the existing .git directory.

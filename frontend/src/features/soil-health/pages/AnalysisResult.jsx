@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,16 +13,49 @@ import {
 } from "lucide-react";
 import { getSampleById, setActiveSample } from "../services/soilStorage";
 import { downloadSoilReportPdf, printSoilReport } from "../services/pdfGenerator";
-import { assessFertility } from "../services/fertility";
 
 function AnalysisResult() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const sample = useMemo(() => getSampleById(id || "KG-001"), [id]);
   const location = useLocation();
   const prediction = location.state?.soilTypePrediction ?? null;
-  const computedFertility = assessFertility(sample);
+  const [loadResult, setLoadResult] = useState({
+    id: null,
+    sample: null,
+    error: "",
+  });
 
+  useEffect(() => {
+    let active = true;
+
+    getSampleById(id)
+      .then(record => {
+        if (active) setLoadResult({ id, sample: record, error: "" });
+      })
+      .catch(() => {
+        if (active) {
+          setLoadResult({
+            id,
+            sample: null,
+            error: "Could not load this soil sample from the database.",
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loadResult.id === id && loadResult.error) {
+    return <div className="subpage-container"><p role="alert">{loadResult.error}</p><Link to="/soil-health/history">Back to history</Link></div>;
+  }
+
+  if (loadResult.id !== id || !loadResult.sample) {
+    return <div className="subpage-container" aria-live="polite">Loading soil sample…</div>;
+  }
+
+  const sample = loadResult.sample;
   const handleDownloadPdf = () => {
     downloadSoilReportPdf(sample);
   };
@@ -32,17 +65,11 @@ function AnalysisResult() {
     navigate("/soil-health");
   };
 
-  const score = sample.fertilityScore || 74;
+  const score = sample.fertilityScore ?? null;
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (score / 100) * circumference;
+  const strokeDashoffset = circumference - ((score ?? 0) / 100) * circumference;
 
-  // Percentage calculations for bars
-  const nPercent = Math.min(100, Math.round(((sample.nitrogen || 42) / 50) * 100));
-  const pPercent = Math.min(100, Math.round(((sample.phosphorus || 28) / 55) * 100));
-  const kPercent = Math.min(100, Math.round(((sample.potassium || 55) / 70) * 100));
-
-  const pIsDeficient = (sample.phosphorus || 28) < 35;
   return (
     <div className="subpage-container">
       {/* Navigation breadcrumb */}
@@ -62,13 +89,13 @@ function AnalysisResult() {
           <div className="header-badge-row">
             <span className="live-status-pill">
               <span className="status-dot"></span>
-              ML Inference Report
+              Research Prototype
             </span>
             <span className="agro-zone-tag">Sample: {sample.sampleId}</span>
           </div>
           <h1 className="page-title">Soil Analysis Report</h1>
           <p className="page-subtitle">
-            Multivariate assessment for sample #{sample.sampleId} based on image texture and electrochemical readings.
+            Recorded measurements and optional model estimates for sample #{sample.sampleId}.
           </p>
         </div>
 
@@ -85,45 +112,45 @@ function AnalysisResult() {
           <button 
             className="primary-btn" 
             onClick={handleDownloadPdf}
-            title="Download direct PDF file to your computer"
+            title="Open the report for printing or saving as PDF"
           >
             <FileDown size={16} />
-            <span>Download PDF Report</span>
+            <span>Print / Save as PDF</span>
           </button>
         </div>
       </div>
 
-      {/* Verified Specimen Card */}
+      {/* Saved Sample Details */}
       <div className="sample-card-glass" style={{ marginBottom: "24px" }}>
         <div className="sample-grid">
           <div className="sample-meta-cell">
             <span className="meta-label">Sample ID</span>
             <span className="sample-badge-id">{sample.sampleId}</span>
-            <span className="meta-sub">Recorded: {sample.date || "15/10/2026"}</span>
+            <span className="meta-sub">Recorded: {sample.date || "Not available"}</span>
           </div>
           <div className="sample-meta-cell">
             <span className="meta-label">Origin & Zone</span>
             <div className="meta-value-row">
               <MapPin size={16} className="text-dark-green" />
-              <strong className="meta-value">{sample.location || "Kegalle"}</strong>
+              <strong className="meta-value">{sample.location || "Not provided"}</strong>
             </div>
-            <span className="meta-sub">{sample.district || "Wet Zone WL2a"}</span>
+            <span className="meta-sub">{sample.district || "Not provided"}</span>
           </div>
           <div className="sample-meta-cell">
             <span className="meta-label">Texture Class</span>
             <div className="meta-value-row">
               <Layers size={16} className="text-light-green" />
-              <strong className="meta-value">{sample.soilType || sample.soilColor || "Red-Yellow Podzolic"}</strong>
+              <strong className="meta-value">{sample.soilType || sample.soilColor || "Not provided"}</strong>
             </div>
-            <span className="meta-sub">Depth: {sample.samplingDepth || "0 - 15 cm"}</span>
+            <span className="meta-sub">Depth: {sample.samplingDepth || "Not provided"}</span>
           </div>
           <div className="sample-meta-cell">
             <span className="meta-label">Status</span>
             <div className="meta-value-row">
               <CheckCircle2 size={16} className="text-light-green" />
-              <strong className="meta-value">Assessment Complete</strong>
+              <strong className="meta-value">Record loaded</strong>
             </div>
-            <span className="meta-sub">Confidence: {sample.confidence || "95.4%"}</span>
+            <span className="meta-sub">Confidence: {sample.confidence || "Not provided"}</span>
           </div>
         </div>
       </div>
@@ -197,13 +224,13 @@ function AnalysisResult() {
                 />
               </svg>
               <div className="gauge-score-inner">
-                <span className="gauge-number">{score}</span>
+                <span className="gauge-number">{score ?? "—"}</span>
                 <span className="gauge-denom">/ 100</span>
               </div>
             </div>
-            <span className={`fertility-pill pill-${(sample.fertility || "medium").toLowerCase()}`}>
+            <span className={`fertility-pill pill-${(sample.fertility || "unknown").toLowerCase()}`}>
               <Sprout size={14} />
-              {sample.fertility || "Medium"} Fertility
+              {sample.fertility || "Unavailable"} Fertility
             </span>
           </div>
 
@@ -211,34 +238,27 @@ function AnalysisResult() {
           <div className="fertility-details">
             <h3 className="fertility-heading">Soil Fertility Classification</h3>
             <p className="fertility-description">
-                This sample is classified as {sample.fertility || "Medium"} fertility from its N, P, K and pH measurements.
+                {sample.fertility
+                  ? `This sample has a ${sample.fertility.toLowerCase()} prototype fertility rating based on its N, P, K and pH measurements.`
+                  : "A fertility rating is unavailable until all required N, P, K and pH measurements are recorded."}
             </p>
             <div className="fertility-submetrics">
               <div className="submetric-item">
                 <div className="submetric-label">
                   <span>Nitrogen ({sample.nitrogen} mg/kg)</span>
-                  <strong>{nPercent}%</strong>
-                </div>
-                <div className="submetric-bar">
-                  <div className="submetric-fill" style={{ width: `${nPercent}%` }}></div>
+                  <strong>{sample.nutrientStatus?.nitrogen || "Not assessed"}</strong>
                 </div>
               </div>
               <div className="submetric-item">
                 <div className="submetric-label">
                   <span>Phosphorus ({sample.phosphorus} mg/kg)</span>
-                  <strong>{pPercent}%</strong>
-                </div>
-                <div className="submetric-bar">
-                  <div className={`submetric-fill ${pIsDeficient ? "bar-deficient" : ""}`} style={{ width: `${pPercent}%` }}></div>
+                  <strong>{sample.nutrientStatus?.phosphorus || "Not assessed"}</strong>
                 </div>
               </div>
               <div className="submetric-item">
                 <div className="submetric-label">
                   <span>Potassium ({sample.potassium} mg/kg)</span>
-                  <strong>{kPercent}%</strong>
-                </div>
-                <div className="submetric-bar">
-                  <div className="submetric-fill" style={{ width: `${kPercent}%` }}></div>
+                  <strong>{sample.nutrientStatus?.potassium || "Not assessed"}</strong>
                 </div>
               </div>
             </div>
@@ -251,7 +271,7 @@ function AnalysisResult() {
       <div className="dashboard-actions-panel">
         <div className="action-panel-text">
           <h3>Set {sample.sampleId} as Active Dashboard Specimen?</h3>
-          <p>Load this analysis into the main dashboard to view comprehensive IoT charts and nutrient benchmarks.</p>
+          <p>Load this saved sample into the dashboard to review its recorded measurements and prototype status.</p>
         </div>
         <div className="action-buttons-group">
           <button 
@@ -268,13 +288,13 @@ function AnalysisResult() {
             onClick={handleDownloadPdf}
           >
             <FileDown size={16} />
-            <span>Download PDF Report</span>
+            <span>Print / Save as PDF</span>
           </button>
         </div>
         <div>
           <h3>Soil Fertility Level</h3>
-          <h2>{sample.fertility || computedFertility.level}</h2>
-          <p>Fertility Score: {score}%</p>
+          <h2>{sample.fertility || "Not assessed"}</h2>
+          <p>Prototype fertility score: {score ?? "Unavailable"}</p>
         </div>
       </div>
     </div>

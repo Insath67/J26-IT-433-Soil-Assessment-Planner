@@ -5,26 +5,26 @@ function Navbar() {
     <header className="top-navbar">
       <div className="navbar-left">
         <div className="system-title-badge">
-          <span className="live-pill">SRI LANKA AGRO-TECH</span>
+          <span className="live-pill">SOIL HEALTH RESEARCH</span>
           <h2 className="navbar-heading">Soil Assessment System</h2>
         </div>
         <div className="location-chip">
           <MapPin size={13} className="location-chip-icon" />
-          <span>Kegalle Station (WL2a)</span>
+          <span>Sri Lanka Soil Health Research</span>
         </div>
       </div>
 
       <div className="navbar-right">
-        <div className="connection-status" title="Connected to field IoT sensor array">
+        <div className="connection-status" title="Live IoT device integration is not configured">
           <span className="pulse-dot"></span>
           <Wifi size={15} />
-          <span>ESP32 IoT Online</span>
+          <span>IoT not configured</span>
         </div>
 
         <button 
           className="sync-button" 
-          title="Refresh IoT Sensor Readings"
-          onClick={() => window.location.reload()}
+          title="Refresh saved sample data"
+          onClick={() => window.dispatchEvent(new Event("soil_data_updated"))}
         >
           <RefreshCw size={14} />
           <span>Sync</span>

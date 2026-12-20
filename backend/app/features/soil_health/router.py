@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response, status as http_status
 from typing import List
 from app.features.soil_health.schemas import (
     SoilSample,
@@ -58,6 +58,13 @@ def create_soil_sample(sample: SoilSample):
     return created
 
 
+@router.delete("/samples/{sample_id}", status_code=http_status.HTTP_204_NO_CONTENT)
+def remove_soil_sample(sample_id: str):
+    if not service.delete_sample(sample_id):
+        raise HTTPException(status_code=404, detail=f"Soil sample '{sample_id}' not found")
+    return Response(status_code=http_status.HTTP_204_NO_CONTENT)
+
+
 @router.get("/analysis/{sample_id}", response_model=SoilAnalysisResult)
 @router.post("/analysis/{sample_id}", response_model=SoilAnalysisResult)
 def run_or_get_analysis(sample_id: str):
@@ -75,6 +82,6 @@ def get_device_status():
 def get_latest_sensor_readings():
     """Fetch the latest calibrated IoT sensor measurements."""
     sample = service.get_latest_sample()
-    if sample:
-        return sample.sensorData
-    return SensorData()
+    if not sample:
+        raise HTTPException(status_code=404, detail="No sensor readings have been recorded")
+    return sample.sensorData

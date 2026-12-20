@@ -6,7 +6,6 @@ import {
   Cpu,
   Sprout,
   Activity,
-  CheckCircle2,
   ArrowLeft
 } from "lucide-react";
 
@@ -42,7 +41,7 @@ function Sidebar() {
             <LayoutDashboard size={19} />
             <span>Dashboard</span>
           </div>
-          <span className="nav-tag active-tag">LIVE</span>
+          <span className="nav-tag active-tag">SAMPLES</span>
         </NavLink>
 
         <NavLink
@@ -94,7 +93,6 @@ function Sidebar() {
             <Cpu size={19} />
             <span>Device Status</span>
           </div>
-          <span className="nav-dot-active" title="ESP32 Online"></span>
         </NavLink>
 
         <div className="nav-group-label" style={{ marginTop: "14px" }}>PORTAL NAVIGATION</div>
@@ -113,20 +111,20 @@ function Sidebar() {
       <div className="sidebar-iot-card">
         <div className="iot-card-header">
           <Activity size={14} className="iot-icon-pulse" />
-          <span>IoT Sensor Mesh</span>
+          <span>IoT Integration</span>
         </div>
         <div className="iot-node-info">
           <div className="iot-node-row">
             <span className="iot-label">Node:</span>
-            <span className="iot-val">ESP32-KG01</span>
+            <span className="iot-val">Not configured</span>
           </div>
           <div className="iot-node-row">
             <span className="iot-label">Station:</span>
-            <span className="iot-val">Kegalle Central</span>
+            <span className="iot-val">Station not reported</span>
           </div>
           <div className="iot-status-indicator">
-            <CheckCircle2 size={13} className="text-light-green" />
-            <span>7 Sensors Calibrated</span>
+            <Activity size={13} />
+            <span>Live telemetry unavailable</span>
           </div>
         </div>
       </div>

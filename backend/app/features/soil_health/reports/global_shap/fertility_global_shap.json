@@ -1,0 +1,35 @@
+{
+    "analysis": "fertility",
+    "explained_samples": 172,
+    "background_samples": 100,
+    "features": [
+        "N",
+        "P",
+        "K",
+        "pH"
+    ],
+    "most_influential_feature": "N",
+    "feature_importance": [
+        {
+            "feature": "N",
+            "mean_absolute_shap": 0.2615797291769447,
+            "relative_importance_pct": 72.46350733448853
+        },
+        {
+            "feature": "P",
+            "mean_absolute_shap": 0.06786141717695512,
+            "relative_importance_pct": 18.799148989120116
+        },
+        {
+            "feature": "K",
+            "mean_absolute_shap": 0.01894294543459086,
+            "relative_importance_pct": 5.247624767237798
+        },
+        {
+            "feature": "pH",
+            "mean_absolute_shap": 0.01259723356953203,
+            "relative_importance_pct": 3.489718909153553
+        }
+    ],
+    "validation_status": "Research prototype"
+}

@@ -1,0 +1,23 @@
+{
+    "analysis": "irrigation_v2",
+    "explained_samples": 200,
+    "background_samples": 100,
+    "features": [
+        "soil_moisture",
+        "soil_temperature"
+    ],
+    "most_influential_feature": "soil_moisture",
+    "feature_importance": [
+        {
+            "feature": "soil_moisture",
+            "mean_absolute_shap": 0.31053252922080904,
+            "relative_importance_pct": 78.58757689978727
+        },
+        {
+            "feature": "soil_temperature",
+            "mean_absolute_shap": 0.08460947855071406,
+            "relative_importance_pct": 21.412423100212745
+        }
+    ],
+    "validation_status": "Research prototype"
+}

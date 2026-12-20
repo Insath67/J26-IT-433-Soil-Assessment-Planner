@@ -1,6 +1,6 @@
 from datetime import datetime
-import os
-from typing import Dict, Any, List, Optional
+from typing import Dict, List, Optional
+from fastapi import HTTPException
 from app.features.soil_health.schemas import (
     SensorData,
     SoilSample,
@@ -10,68 +10,56 @@ from app.features.soil_health.schemas import (
 from app.database import get_soil_collection
 
 def evaluate_nutrient_status(data: SensorData) -> Dict[str, str]:
-    """Compare observed values against Sri Lanka Dept. of Agriculture benchmarks."""
+    """Apply prototype reference bands only to measurements that were provided."""
     status = {}
 
-    # Nitrogen (ideal: 30 - 50 mg/kg)
-    if data.nitrogen < 30:
-        status["nitrogen"] = "Deficient"
-    elif data.nitrogen <= 50:
-        status["nitrogen"] = "Sufficient"
-    else:
-        status["nitrogen"] = "High"
-
-    # Phosphorus (ideal: 35 - 55 mg/kg)
-    if data.phosphorus < 35:
-        status["phosphorus"] = "Deficient"
-    elif data.phosphorus <= 55:
-        status["phosphorus"] = "Sufficient"
-    else:
-        status["phosphorus"] = "High"
-
-    # Potassium (ideal: 40 - 70 mg/kg)
-    if data.potassium < 40:
-        status["potassium"] = "Deficient"
-    elif data.potassium <= 70:
-        status["potassium"] = "Sufficient"
-    else:
-        status["potassium"] = "High"
-
-    # pH (ideal: 5.8 - 6.8)
-    if data.ph < 5.5:
-        status["ph"] = "Strongly Acidic"
-    elif data.ph < 5.8:
-        status["ph"] = "Moderately Acidic"
-    elif data.ph <= 6.8:
-        status["ph"] = "Suitable"
-    else:
-        status["ph"] = "Alkaline"
-
-    # Moisture (ideal: 55 - 75 %)
-    if data.moisture < 50:
-        status["moisture"] = "Low"
-    elif data.moisture <= 75:
-        status["moisture"] = "Optimal"
-    else:
-        status["moisture"] = "Saturated"
-
-    # Temperature (ideal: 22 - 30 °C)
-    if 22 <= data.temperature <= 30:
-        status["temperature"] = "Optimal"
-    else:
-        status["temperature"] = "Suboptimal"
-
-    # EC (ideal: < 2.0 mS/cm)
-    if data.ec <= 2.0:
-        status["ec"] = "Normal"
-    else:
-        status["ec"] = "Saline Hazard"
+    if data.nitrogen is not None:
+        status["nitrogen"] = (
+            "Deficient" if data.nitrogen < 30
+            else "Sufficient" if data.nitrogen <= 50
+            else "High"
+        )
+    if data.phosphorus is not None:
+        status["phosphorus"] = (
+            "Deficient" if data.phosphorus < 35
+            else "Sufficient" if data.phosphorus <= 55
+            else "High"
+        )
+    if data.potassium is not None:
+        status["potassium"] = (
+            "Deficient" if data.potassium < 40
+            else "Sufficient" if data.potassium <= 70
+            else "High"
+        )
+    if data.ph is not None:
+        status["ph"] = (
+            "Strongly Acidic" if data.ph < 5.5
+            else "Moderately Acidic" if data.ph < 5.8
+            else "Suitable" if data.ph <= 6.8
+            else "Alkaline"
+        )
+    if data.moisture is not None:
+        status["moisture"] = (
+            "Low" if data.moisture < 50
+            else "Optimal" if data.moisture <= 75
+            else "Saturated"
+        )
+    if data.temperature is not None:
+        status["temperature"] = (
+            "Optimal" if 22 <= data.temperature <= 30
+            else "Suboptimal"
+        )
+    if data.ec is not None:
+        status["ec"] = "Normal" if data.ec <= 2.0 else "Saline Hazard"
 
     return status
 
 
-def compute_fertility_index(data: SensorData) -> tuple[int, str]:
-    """Calculate overall 0-100 score and categorical fertility rating."""
+def compute_fertility_index(data: SensorData) -> tuple[Optional[int], Optional[str]]:
+    """Calculate the prototype score only when all four scored inputs exist."""
+    if any(value is None for value in (data.ph, data.nitrogen, data.phosphorus, data.potassium)):
+        return None, None
+
     score = 100
 
     # pH penalty
@@ -98,14 +86,7 @@ def compute_fertility_index(data: SensorData) -> tuple[int, str]:
     elif data.potassium > 90:
         score -= 8
 
-    # Moisture penalty
-    if data.moisture < 45 or data.moisture > 85:
-        score -= 12
-    elif data.moisture < 55 or data.moisture > 75:
-        score -= 6
-
-    # Clamp score
-    final_score = max(min(score, 100), 20)
+    final_score = max(min(score, 100), 0)
 
     if final_score >= 80:
         rating = "High"
@@ -116,43 +97,6 @@ def compute_fertility_index(data: SensorData) -> tuple[int, str]:
 
     return final_score, rating
 
-
-# Pre-seeded samples archive for initial runtime state
-DEFAULT_SAMPLES: Dict[str, SoilSample] = {
-    "KG-001": SoilSample(
-        sampleId="KG-001",
-        location="Kegalle",
-        district="Kegalle (Mid-Country Wet Zone)",
-        regionDetails="Sabaragamuwa Province (Wet Zone Mid Country - WL2a)",
-        soilType="Red-Yellow Podzolic (RYP)",
-        soilColor="Reddish Brown / Podzolic",
-        samplingDepth="0 - 15 cm (Topsoil)",
-        date="06/10/2026",
-        time="11:42 AM",
-        sensorData=SensorData(
-            ph=6.4,
-            nitrogen=42.0,
-            phosphorus=28.0,
-            potassium=55.0,
-            moisture=63.0,
-            temperature=27.5,
-            ec=1.4,
-            humidity=78.0,
-            rainfall=2200.0,
-        ),
-        fertilityStatus="Medium",
-        fertilityScore=74,
-        confidence="94.2%",
-        nutrientStatus={
-            "nitrogen": "Sufficient",
-            "phosphorus": "Deficient",
-            "potassium": "Sufficient",
-            "ph": "Suitable",
-        },
-    )
-}
-
-# In-memory storage for runtime
 
 def get_all_samples() -> List[SoilSample]:
     collection = get_soil_collection()
@@ -185,6 +129,11 @@ def get_sample_by_id(
     return SoilSample(**document)
 
 
+def delete_sample(sample_id: str) -> bool:
+    result = get_soil_collection().delete_one({"sampleId": sample_id})
+    return result.deleted_count > 0
+
+
 def get_latest_sample() -> Optional[SoilSample]:
     collection = get_soil_collection()
 
@@ -203,17 +152,8 @@ def get_latest_sample() -> Optional[SoilSample]:
 def save_sample(sample: SoilSample) -> SoilSample:
     collection = get_soil_collection()
 
-    # Calculate nutrient status
-    nutrients = evaluate_nutrient_status(
-        sample.sensorData
-    )
-
-    # Calculate fertility score and level
-    score, rating = compute_fertility_index(
-        sample.sensorData
-    )
-
-    sample.nutrientStatus = nutrients
+    sample.nutrientStatus = evaluate_nutrient_status(sample.sensorData)
+    score, rating = compute_fertility_index(sample.sensorData)
     sample.fertilityScore = score
     sample.fertilityStatus = rating
 
@@ -244,8 +184,6 @@ def save_sample(sample: SoilSample) -> SoilSample:
 def analyze_sample(sample_id: str) -> SoilAnalysisResult:
     sample = get_sample_by_id(sample_id)
     if not sample:
-        from fastapi import HTTPException
-
         raise HTTPException(
             status_code=404,
             detail=f"Soil sample '{sample_id}' not found"
@@ -254,76 +192,24 @@ def analyze_sample(sample_id: str) -> SoilAnalysisResult:
     nutrients = evaluate_nutrient_status(sample.sensorData)
     score, rating = compute_fertility_index(sample.sensorData)
 
-    recommendations = {
-        "summary": (
-            f"Soil profile exhibits {rating.lower()} fertility with a composite index of {score}/100. "
-            f"pH {sample.sensorData.ph} is suitable for acid-tolerant crops in Kegalle WL2a. "
-            + ("Phosphorus supplementation is advised to overcome root limitations." if nutrients.get("phosphorus") == "Deficient" else "Nutrient levels are stable.")
-        ),
-        "fertilizers": [
-            {
-                "name": "Eppawala Rock Phosphate (ERP)",
-                "amount": "45 - 60 kg/ha",
-                "purpose": "Address local phosphorus deficiency and stimulate root networks in RYP soil.",
-            },
-            {
-                "name": "Standard Compost / Cow Dung",
-                "amount": "5 - 10 MT/ha",
-                "purpose": "Enhance soil organic matter and preserve moisture retention during dry spells.",
-            },
-            {
-                "name": "Muriate of Potash (MOP)",
-                "amount": "30 - 45 kg/ha",
-                "purpose": "Maintain potassium reserves for pest resilience and water regulation.",
-            },
-        ],
-    }
-
-    crop_recs = [
-        {"name": "Ceylon Tea", "botanical": "Camellia sinensis", "suitability": 94, "tag": "Highly Suitable"},
-        {"name": "Ceylon Cinnamon", "botanical": "Cinnamomum verum", "suitability": 89, "tag": "Highly Suitable"},
-        {"name": "Black Pepper", "botanical": "Piper nigrum", "suitability": 85, "tag": "Suitable"},
-        {"name": "Rubber", "botanical": "Hevea brasiliensis", "suitability": 81, "tag": "Suitable"},
-    ]
+    summary = (
+        "This is a research-only assessment using prototype reference ranges. "
+        "It is not a field-validated fertilizer or crop recommendation."
+    )
+    if score is None:
+        summary += " A composite fertility score is unavailable because required measurements are missing."
+    else:
+        summary += f" Prototype class: {rating}; prototype score: {score}/100."
 
     return SoilAnalysisResult(
         sampleId=sample.sampleId,
         fertilityStatus=rating,
         fertilityScore=score,
         nutrientStatus=nutrients,
-        recommendations=recommendations,
-        cropRecommendations=crop_recs,
+        recommendations={"summary": summary, "fertilizers": []},
+        cropRecommendations=[],
     )
 
 
 def get_device_telemetry() -> DeviceStatus:
-    device_connected = os.getenv("ESP32_DEVICE_CONNECTED", "false").lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
-    sensor_status = [
-        {"name": "7-in-1 NPK Soil Modbus Probe", "protocol": "RS-485 / Modbus RTU", "status": "Calibrated & Online", "health": "100%"},
-        {"name": "Glass pH Industrial Electrode", "protocol": "Analog ADC (GPIO 34)", "status": "Optimal Precision", "health": "98%"},
-        {"name": "Capacitive Soil Moisture Probe v2", "protocol": "Analog ADC (GPIO 35)", "status": "Active Reading", "health": "95%"},
-        {"name": "DS18B20 Waterproof Temp Probe", "protocol": "1-Wire Digital (GPIO 4)", "status": "Stable", "health": "99%"},
-    ]
-
-    if not device_connected:
-        sensor_status = [
-            {**sensor, "status": "Offline", "health": "0%"}
-            for sensor in sensor_status
-        ]
-
-    return DeviceStatus(
-        nodeId="ESP32-KG01",
-        station="Kegalle Central Field Station (WL2a)",
-        microcontroller="ESP32-WROOM-32",
-        status="online" if device_connected else "offline",
-        batteryLevel=92 if device_connected else 0,
-        wifiSignal="-62 dBm" if device_connected else "Unavailable",
-        activeSensors=7 if device_connected else 0,
-        lastPing="Active" if device_connected else "No heartbeat",
-        sensors=sensor_status,
-    )
+    return DeviceStatus(status="unconfigured")

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveSample } from "../services/soilStorage";
+import { predictSoilType } from "../services/api";
 
 const SOIL_TYPES = [
   "Loamy soil",
@@ -12,11 +13,6 @@ const ZONES = [
   "Kegalle (Wet Zone Low Country - WL2a)",
   "Kegalle (Wet Zone Low Country - WL2b)",
 ];
-
-// VITE_API_URL should be the server origin, e.g. http://127.0.0.1:8000
-const API = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000")
-  .replace(/\/$/, "")
-  .replace(/\/api\/soil-health$/, "");
 
 export default function NewAnalysis() {
   const navigate = useNavigate();
@@ -54,28 +50,13 @@ export default function NewAnalysis() {
 
     try {
       // 1. Get dataset-based nutrient predictions from FastAPI.
-      const predictionResponse = await fetch(
-        `${API}/api/soil-health/soil-type/predict`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sample_id: form.sampleId.trim(),
-            location: form.location.trim(),
-            agro_zone: form.district,
-            soil_type: form.soilType,
-          }),
-        }
-      );
-
-      const prediction = await predictionResponse.json();
-      if (!predictionResponse.ok) {
-        throw new Error(
-          typeof prediction.detail === "string"
-            ? prediction.detail
-            : "Soil nutrient prediction failed"
-        );
-      }
+      const predictionResponse = await predictSoilType({
+        sample_id: form.sampleId.trim(),
+        location: form.location.trim(),
+        agro_zone: form.district,
+        soil_type: form.soilType,
+      });
+      const prediction = predictionResponse.data;
 
       // 2. Construct the SoilSample payload expected by schemas.py.
       // These are predicted values, NOT live IoT sensor measurements.
@@ -109,38 +90,9 @@ export default function NewAnalysis() {
 
       // 3. Save through FastAPI. MongoDB persistence must be enabled in
       // backend/app/features/soil_health/service.py for permanent storage.
-      const saveResponse = await fetch(`${API}/api/soil-health/samples`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sampleData),
-      });
+      const savedSample = await saveSample(sampleData);
 
-      if (!saveResponse.ok) {
-        const failure = await saveResponse.json().catch(() => ({}));
-        const message =
-          typeof failure.detail === "string"
-            ? failure.detail
-            : `Could not save soil sample (HTTP ${saveResponse.status})`;
-        throw new Error(message);
-      }
-
-      const savedSample = await saveResponse.json();
-      console.log("Saved through FastAPI:", savedSample);
-
-      // 4. Preserve existing frontend result-page compatibility.
-      const saved = saveSample({
-        ...form,
-        sampleId: savedSample.sampleId,
-        soilColor: form.soilType,
-        nitrogen: prediction.nitrogen,
-        phosphorus: prediction.phosphorus,
-        potassium: prediction.potassium,
-        ph: prediction.ph,
-        nutrientEstimate: true,
-      });
-
-      // 5. Navigate only after the API save succeeds.
-      navigate(`/soil-health/result/${encodeURIComponent(saved.sampleId)}`, {
+      navigate(`/soil-health/result/${encodeURIComponent(savedSample.sampleId)}`, {
         state: { soilTypePrediction: prediction },
       });
     } catch (err) {

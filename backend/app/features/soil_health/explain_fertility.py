@@ -151,10 +151,18 @@ def explain_fertility(
     predicted_probability = float(
         probabilities[class_index]
     )
+    class_mapping = metadata.get("class_mapping", {})
+    predicted_class_name = class_mapping.get(str(int(prediction)))
+    class_mapping_verified = (
+        metadata.get("class_mapping_verified") is True
+        and predicted_class_name is not None
+    )
 
     return {
+        "status": "success",
         "model": metadata["model_name"],
         "predicted_class": int(prediction),
+        "predicted_class_name": predicted_class_name,
 
         "model_probability": predicted_probability,
 
@@ -184,10 +192,7 @@ def explain_fertility(
         "most_influential_feature":
             feature_results[0]["name"],
 
-        "class_mapping_verified": metadata.get(
-            "class_mapping_verified",
-            False,
-        ),
+        "class_mapping_verified": class_mapping_verified,
 
         "validation_status": "Research prototype",
     }

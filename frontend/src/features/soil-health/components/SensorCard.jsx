@@ -5,16 +5,17 @@ function SensorCard({
   status,
   icon,
   chemicalSymbol,
-  targetRange,
-  progressPercent = 65,
   statusType
 }) {
   // Normalize status styling class
   const normalizedStatus = (statusType || status || "").toLowerCase();
+  const isUnknown = !normalizedStatus || normalizedStatus === "not assessed";
   const isDeficient = normalizedStatus.includes("deficient") || normalizedStatus.includes("low");
   const isHigh = normalizedStatus.includes("high") || normalizedStatus.includes("excess");
 
-  const badgeClass = isDeficient 
+  const badgeClass = isUnknown
+    ? "status-badge-neutral"
+    : isDeficient
     ? "status-badge-deficient" 
     : isHigh 
     ? "status-badge-high" 
@@ -37,7 +38,9 @@ function SensorCard({
 
       <div className="sensor-value-row">
         <div className="sensor-value-wrap">
-          <span className="sensor-value">{value}</span>
+          <span className="sensor-value">
+            {Number.isFinite(value) ? value : "Not recorded"}
+          </span>
           {unit && <span className="sensor-unit">{unit}</span>}
         </div>
 
@@ -49,21 +52,6 @@ function SensorCard({
         )}
       </div>
 
-      {/* Visual Agronomic Range Gauge Bar */}
-      <div className="sensor-bar-section">
-        <div className="sensor-bar-track">
-          <div 
-            className={`sensor-bar-fill ${isDeficient ? "bar-deficient" : "bar-optimal"}`}
-            style={{ width: `${Math.min(Math.max(progressPercent, 12), 100)}%` }}
-          ></div>
-        </div>
-        {targetRange && (
-          <div className="sensor-range-caption">
-            <span>Ideal Range:</span>
-            <strong>{targetRange}</strong>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

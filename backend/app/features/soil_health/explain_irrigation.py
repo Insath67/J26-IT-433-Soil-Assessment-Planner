@@ -120,6 +120,12 @@ def explain_irrigation(
     classes = list(model.classes_)
 
     class_index = classes.index(prediction)
+    class_mapping = metadata.get("class_mapping", {})
+    predicted_class_name = class_mapping.get(str(prediction))
+    class_mapping_verified = (
+        metadata.get("class_mapping_verified") is True
+        and predicted_class_name is not None
+    )
 
     explanation = explainer(X)
 
@@ -188,6 +194,7 @@ def explain_irrigation(
         "status": "success",
         "model": metadata["model_name"],
         "predicted_class": prediction,
+        "predicted_class_name": predicted_class_name,
 
         "model_probability": float(
             probabilities[class_index]
@@ -221,10 +228,7 @@ def explain_irrigation(
         "most_influential_feature":
             feature_results[0]["name"],
 
-        "class_mapping_verified": metadata.get(
-            "class_mapping_verified",
-            False,
-        ),
+        "class_mapping_verified": class_mapping_verified,
 
         "feature_units_verified": metadata.get(
             "feature_units_verified",

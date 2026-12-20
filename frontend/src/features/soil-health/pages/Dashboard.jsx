@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,32 +23,41 @@ import { getActiveSample, getAllSamples, setActiveSample } from "../services/soi
 import { downloadSoilReportPdf } from "../services/pdfGenerator";
 
 function Dashboard() {
-  const [soilData, setSoilData] = useState(() => getActiveSample());
-  const [allSamples, setAllSamples] = useState(() => getAllSamples());
+  const [soilData, setSoilData] = useState(null);
+  const [allSamples, setAllSamples] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const { t } = useTranslation('soilHealth')
 
-  // Listen for storage updates and sample changes
-  useEffect(() => {
-    const handleUpdate = () => {
-      setSoilData(getActiveSample());
-      setAllSamples(getAllSamples());
-    };
+  const refreshData = useCallback(async () => {
+    try {
+      const samples = await getAllSamples();
+      setAllSamples(samples);
+      setSoilData(await getActiveSample(samples));
+      setError("");
+    } catch {
+      setError("Could not load soil samples from the database.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    window.addEventListener("soil_data_updated", handleUpdate);
-    window.addEventListener("soil_sample_changed", handleUpdate);
-    window.addEventListener("storage", handleUpdate);
+  useEffect(() => {
+    const timer = window.setTimeout(refreshData, 0);
+    window.addEventListener("soil_data_updated", refreshData);
+    window.addEventListener("soil_sample_changed", refreshData);
 
     return () => {
-      window.removeEventListener("soil_data_updated", handleUpdate);
-      window.removeEventListener("soil_sample_changed", handleUpdate);
-      window.removeEventListener("storage", handleUpdate);
+      window.clearTimeout(timer);
+      window.removeEventListener("soil_data_updated", refreshData);
+      window.removeEventListener("soil_sample_changed", refreshData);
     };
-  }, []);
+  }, [refreshData]);
 
   const handleSelectSample = (e) => {
     const selectedId = e.target.value;
     setActiveSample(selectedId);
-    setSoilData(getActiveSample());
+    setSoilData(allSamples.find(sample => sample.sampleId === selectedId) || null);
   };
 
   const handleDownloadPdf = () => {
@@ -56,10 +65,22 @@ function Dashboard() {
   };
 
   // Nutrient status helpers
-  const nStatus = soilData.nutrientStatus?.nitrogen || (soilData.nitrogen < 30 ? "Deficient" : "Sufficient");
-  const pStatus = soilData.nutrientStatus?.phosphorus || (soilData.phosphorus < 35 ? "Deficient" : "Sufficient");
-  const kStatus = soilData.nutrientStatus?.potassium || (soilData.potassium < 40 ? "Deficient" : "Sufficient");
-  const phStatus = soilData.nutrientStatus?.ph || (soilData.ph < 5.5 ? "Acidic Alert" : "Suitable");
+  if (loading) return <div className="dashboard-container" aria-live="polite">Loading saved soil samples…</div>;
+  if (error) return <div className="dashboard-container"><p role="alert">{error}</p></div>;
+  if (!soilData) {
+    return (
+      <div className="dashboard-container">
+        <h1>{t('pages.dashboard')}</h1>
+        <p>No saved soil samples are available yet.</p>
+        <Link to="/soil-health/analysis" className="primary-btn">Create a sample</Link>
+      </div>
+    );
+  }
+
+  const nStatus = soilData.nutrientStatus?.nitrogen || "Not assessed";
+  const pStatus = soilData.nutrientStatus?.phosphorus || "Not assessed";
+  const kStatus = soilData.nutrientStatus?.potassium || "Not assessed";
+  const phStatus = soilData.nutrientStatus?.ph || "Not assessed";
 
   return (
     <div className="dashboard-container">
@@ -69,13 +90,13 @@ function Dashboard() {
           <div className="header-badge-row">
             <span className="live-status-pill">
               <span className="status-dot"></span>
-              Live IoT Telemetry
+              Saved Sample Data
             </span>
-            <span className="agro-zone-tag">{soilData.district || "Wet Zone WL2a"}</span>
+            <span className="agro-zone-tag">{soilData.district || "Zone not provided"}</span>
           </div>
           <h1 className="page-title">{t('pages.dashboard')}</h1>
           <p className="page-subtitle">
-            Real-time IoT sensor telemetry, image-processing soil assessment and AI fertility classification for Sri Lanka.
+            Review measurements saved for the selected soil sample.
           </p>
         </div>
 
@@ -133,7 +154,7 @@ function Dashboard() {
           </div>
           <span className="specimen-status-chip">
             <CheckCircle size={13} />
-            Verified Field Specimen
+            Database Record
           </span>
         </div>
 
@@ -145,7 +166,7 @@ function Dashboard() {
               <div className="meta-value-row">
                 <span className="sample-badge-id">{soilData.sampleId}</span>
               </div>
-              <span className="meta-sub">Specimen Ref Verified</span>
+              <span className="meta-sub">Sample ID</span>
             </div>
 
             {/* Location */}
@@ -155,7 +176,7 @@ function Dashboard() {
                 <MapPin size={16} className="text-dark-green" />
                 <strong className="meta-value">{soilData.location}</strong>
               </div>
-              <span className="meta-sub">{soilData.regionDetails || soilData.district}</span>
+              <span className="meta-sub">{soilData.regionDetails || soilData.district || "Not provided"}</span>
             </div>
 
             {/* Soil Classification */}
@@ -165,7 +186,7 @@ function Dashboard() {
                 <Leaf size={16} className="text-light-green" />
                 <strong className="meta-value">{soilData.soilType || soilData.soilColor}</strong>
               </div>
-              <span className="meta-sub">Depth: {soilData.samplingDepth || "0 - 15 cm (Topsoil)"}</span>
+              <span className="meta-sub">Depth: {soilData.samplingDepth || "Not provided"}</span>
             </div>
 
             {/* Timestamp */}
@@ -187,10 +208,10 @@ function Dashboard() {
           <div>
             <h2 className="section-title">Soil Measurements</h2>
             <p className="section-desc">
-              Real-time physicochemical readings captured by calibrated IoT sensor nodes.
+              Measurements recorded for this sample; missing values are not estimated.
             </p>
           </div>
-          <span className="sensor-count-badge">7 Sensors Active</span>
+          <span className="sensor-count-badge">Recorded measurements</span>
         </div>
 
         <div className="sensor-grid">
@@ -199,8 +220,6 @@ function Dashboard() {
             chemicalSymbol="pH"
             value={soilData.ph}
             status={phStatus}
-            targetRange="5.8 - 6.8"
-            progressPercent={Math.min(100, Math.round((soilData.ph / 14) * 100))}
             icon={<FlaskConical size={20} />}
           />
 
@@ -210,8 +229,6 @@ function Dashboard() {
             value={soilData.nitrogen}
             unit="mg/kg"
             status={nStatus}
-            targetRange="30 - 50 mg/kg"
-            progressPercent={Math.min(100, Math.round((soilData.nitrogen / 60) * 100))}
             icon={<Leaf size={20} />}
           />
 
@@ -221,8 +238,6 @@ function Dashboard() {
             value={soilData.phosphorus}
             unit="mg/kg"
             status={pStatus}
-            targetRange="35 - 55 mg/kg"
-            progressPercent={Math.min(100, Math.round((soilData.phosphorus / 60) * 100))}
             icon={<Leaf size={20} />}
           />
 
@@ -232,8 +247,6 @@ function Dashboard() {
             value={soilData.potassium}
             unit="mg/kg"
             status={kStatus}
-            targetRange="40 - 70 mg/kg"
-            progressPercent={Math.min(100, Math.round((soilData.potassium / 80) * 100))}
             icon={<Leaf size={20} />}
           />
 
@@ -242,9 +255,7 @@ function Dashboard() {
             chemicalSymbol="H₂O"
             value={soilData.moisture}
             unit="%"
-            status="Optimal"
-            targetRange="55 - 75%"
-            progressPercent={Math.min(100, Math.round(soilData.moisture))}
+            status={soilData.nutrientStatus?.moisture || "Not assessed"}
             icon={<Droplets size={20} />}
           />
 
@@ -253,20 +264,16 @@ function Dashboard() {
             chemicalSymbol="°C"
             value={soilData.temperature}
             unit="°C"
-            status="Optimal"
-            targetRange="22 - 30 °C"
-            progressPercent={Math.min(100, Math.round((soilData.temperature / 40) * 100))}
+            status={soilData.nutrientStatus?.temperature || "Not assessed"}
             icon={<Thermometer size={20} />}
           />
 
           <SensorCard
             name="Conductivity"
             chemicalSymbol="EC"
-            value={soilData.ec || 1.2}
+            value={soilData.ec}
             unit="mS/cm"
-            status="Normal"
-            targetRange="< 2.0 mS/cm"
-            progressPercent={Math.min(100, Math.round(((soilData.ec || 1.2) / 3.0) * 100))}
+            status={soilData.nutrientStatus?.ec || "Not assessed"}
             icon={<Zap size={20} />}
           />
         </div>
@@ -278,25 +285,21 @@ function Dashboard() {
           <div>
             <h2 className="section-title">Fertility Assessment</h2>
             <p className="section-desc">
-              Comprehensive Machine Learning health index calculated across macronutrient and physical attributes.
+              Database-backed sample values and prototype assessment.
             </p>
           </div>
         </div>
 
-        <FertilityCard
-          status={soilData.fertility}
-          score={soilData.fertilityScore}
-          sampleId={soilData.sampleId}
-        />
+        <FertilityCard sample={soilData} />
       </section>
 
       {/* Nutrient Benchmark Table */}
       <section className="dashboard-section">
         <div className="section-header">
           <div>
-            <h2 className="section-title">Nutrient Matrix & Agronomic Benchmarks</h2>
+            <h2 className="section-title">Nutrient Status Summary</h2>
             <p className="section-desc">
-              Comparison of observed levels against Department of Agriculture Sri Lanka standards.
+              Prototype status rules only; agricultural reference ranges have not been validated.
             </p>
           </div>
         </div>
@@ -307,7 +310,7 @@ function Dashboard() {
               <tr>
                 <th>Nutrient / Parameter</th>
                 <th>Measured Reading</th>
-                <th>Ideal Benchmark Range</th>
+                <th>Assessment basis</th>
                 <th>Assessment Status</th>
               </tr>
             </thead>
@@ -325,7 +328,7 @@ function Dashboard() {
                 <td>
                   <span className="table-value">{soilData.nitrogen} mg/kg</span>
                 </td>
-                <td>30 – 50 mg/kg</td>
+                <td>Prototype rule</td>
                 <td>
                   <span className={`status-pill ${nStatus === "Deficient" ? "status-deficient" : "status-sufficient"}`}>
                     {nStatus === "Deficient" ? <AlertCircle size={12} /> : <CheckCircle size={12} />}
@@ -349,7 +352,7 @@ function Dashboard() {
                     {soilData.phosphorus} mg/kg
                   </span>
                 </td>
-                <td>35 – 55 mg/kg</td>
+                <td>Prototype rule</td>
                 <td>
                   <span className={`status-pill ${pStatus === "Deficient" ? "status-deficient" : "status-sufficient"}`}>
                     {pStatus === "Deficient" ? <AlertCircle size={12} /> : <CheckCircle size={12} />}
@@ -371,7 +374,7 @@ function Dashboard() {
                 <td>
                   <span className="table-value">{soilData.potassium} mg/kg</span>
                 </td>
-                <td>40 – 70 mg/kg</td>
+                <td>Prototype rule</td>
                 <td>
                   <span className={`status-pill ${kStatus === "Deficient" ? "status-deficient" : "status-sufficient"}`}>
                     {kStatus === "Deficient" ? <AlertCircle size={12} /> : <CheckCircle size={12} />}
@@ -393,7 +396,7 @@ function Dashboard() {
                 <td>
                   <span className="table-value">{soilData.ph}</span>
                 </td>
-                <td>5.8 – 6.8</td>
+                <td>Prototype rule</td>
                 <td>
                   <span className={`status-pill ${phStatus === "Acidic Alert" ? "status-deficient" : "status-suitable"}`}>
                     {phStatus === "Acidic Alert" ? <AlertCircle size={12} /> : <CheckCircle size={12} />}
@@ -409,8 +412,8 @@ function Dashboard() {
       {/* Footer Quick Actions */}
       <div className="dashboard-actions-panel">
         <div className="action-panel-text">
-          <h3>Ready to test a new field sample?</h3>
-          <p>Collect IoT sensor probes or upload macroscopic soil photos for instant analysis.</p>
+          <h3>Ready to create a sample?</h3>
+          <p>Save the available dataset estimates and recorded measurements. Live sensor inputs are not configured.</p>
         </div>
         <div className="action-buttons-group">
           <Link to="/soil-health/analysis" className="primary-btn">

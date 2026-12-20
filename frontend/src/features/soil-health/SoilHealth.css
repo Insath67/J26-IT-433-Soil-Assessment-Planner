@@ -889,6 +889,12 @@
   background: #f59e0b;
 }
 
+.status-badge-neutral {
+  background: var(--surface-muted, #f3f4f6);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
 /* Range bar */
 .sensor-bar-section {
   margin-top: auto;

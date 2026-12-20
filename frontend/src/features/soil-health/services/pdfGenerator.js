@@ -4,7 +4,7 @@ const REPORT_TEXT = {
   en: {
     brand: 'Saru Bima',
     title: 'Soil Assessment Report',
-    subtitle: 'Soil Health · Kegalle Research Project',
+    subtitle: 'Soil Health · Research Prototype',
     generated: 'Report generated',
     sampleDetails: 'Sample details',
     sampleId: 'Sample ID',
@@ -61,7 +61,7 @@ const REPORT_TEXT = {
   si: {
     brand: 'සරු බිම',
     title: 'පස් සාම්පල ඇගයීම් වාර්තාව',
-    subtitle: 'පසේ සෞඛ්‍යය · කෑගල්ල පර්යේෂණ ව්‍යාපෘතිය',
+    subtitle: 'පසේ සෞඛ්‍යය · පර්යේෂණ මූලාකෘතිය',
     generated: 'වාර්තාව සකස් කළ වේලාව',
     sampleDetails: 'සාම්පලයේ තොරතුරු',
     sampleId: 'සාම්පල අංකය',
@@ -119,7 +119,7 @@ const REPORT_TEXT = {
   ta: {
     brand: 'சரு பிம',
     title: 'மண் மதிப்பீட்டு அறிக்கை',
-    subtitle: 'மண் நலம் · கேகாலை ஆராய்ச்சித் திட்டம்',
+    subtitle: 'மண் நலம் · ஆராய்ச்சி முன்மாதிரி',
     generated: 'அறிக்கை உருவாக்கப்பட்ட நேரம்',
     sampleDetails: 'மாதிரி விவரங்கள்',
     sampleId: 'மாதிரி எண்',
@@ -210,7 +210,7 @@ async function copyAppStyles(targetDocument) {
 export async function downloadSoilReportPdf(sample) {
   if (!sample) return
 
-  // Capture the selected language when the user clicks Download PDF.
+  // Capture the selected language when the user exports a report.
   const selected = (
     i18n.resolvedLanguage ||
     i18n.language ||
