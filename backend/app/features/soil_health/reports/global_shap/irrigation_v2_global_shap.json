@@ -10,13 +10,13 @@
     "feature_importance": [
         {
             "feature": "soil_moisture",
-            "mean_absolute_shap": 0.31053252922080904,
-            "relative_importance_pct": 78.58757689978727
+            "mean_absolute_shap": 0.42655490422537634,
+            "relative_importance_pct": 86.39210199096773
         },
         {
             "feature": "soil_temperature",
-            "mean_absolute_shap": 0.08460947855071406,
-            "relative_importance_pct": 21.412423100212745
+            "mean_absolute_shap": 0.06718803569055783,
+            "relative_importance_pct": 13.607898009032276
         }
     ],
     "validation_status": "Research prototype"

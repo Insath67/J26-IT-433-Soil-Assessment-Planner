@@ -7,6 +7,7 @@ import AnalysisResult from "./pages/AnalysisResult";
 import History from "./pages/History";
 import DeviceStatus from "./pages/DeviceStatus";
 import IoTFertility from "./pages/IoTFertility";
+import IrrigationPrediction from "./pages/IrrigationPrediction";
 
 import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
@@ -49,6 +50,11 @@ export default function Page() {
             <Route
               path="iot-analysis"
               element={<IoTFertility />}
+            />
+
+            <Route
+              path="irrigation"
+              element={<IrrigationPrediction />}
             />
           </Routes>
         </main>

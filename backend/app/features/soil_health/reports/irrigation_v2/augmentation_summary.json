@@ -1,0 +1,40 @@
+{
+  "source": "irrigation_v2_raw.xlsx",
+  "output": "irrigation_v2_augmented.xlsx",
+  "target_rows": 5000,
+  "original_rows": 3588,
+  "synthetic_rows": 1412,
+  "synthetic_training_rows": 1130,
+  "synthetic_test_rows": 282,
+  "random_state": 42,
+  "jitter_std_fraction": 0.05,
+  "target_mapping": {
+    "0": "OFF",
+    "1": "ON"
+  },
+  "training_feature_ranges": {
+    "soil_moisture": [
+      0.0,
+      82.0
+    ],
+    "soil_temperature": [
+      12.0,
+      25.0
+    ]
+  },
+  "original_class_counts": {
+    "0": 2997,
+    "1": 591
+  },
+  "synthetic_class_counts": {
+    "0": 1187,
+    "1": 225
+  },
+  "partition_counts": {
+    "original_test": 718,
+    "original_train": 2870,
+    "synthetic_test": 282,
+    "synthetic_train": 1130
+  },
+  "data_quality_note": "Synthetic rows are jittered copies of original records with their source class preserved; they are not independent field observations."
+}

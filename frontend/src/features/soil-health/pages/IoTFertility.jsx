@@ -7,7 +7,6 @@ import { mockSensorData } from "../services/mockSensorData";
 
 import {
   predictFertility,
-  predictIrrigation,
   getGlobalExplanation,
 } from "../services/predictionApi";
 
@@ -18,7 +17,7 @@ const panel = {
   borderRadius: 12,
 };
 
-function PredictionResult({ result, isIrrigation = false }) {
+function PredictionResult({ result }) {
   if (!result) return <p>No prediction available.</p>;
 
   if (result.error || result.status === "error") {
@@ -75,24 +74,15 @@ if (result.predicted_class == null) {
   return <p>{result.message || "Prediction unavailable."}</p>;
 }
 
-const className = isIrrigation
-  ? String(result.predicted_class) === "0"
-    ? "Irrigation OFF"
-    : String(result.predicted_class) === "1"
-      ? "Irrigation ON"
-      : `Unmapped model class ${result.predicted_class}`
-  : result.predicted_class_name ||
-    `Unmapped model class ${result.predicted_class}`;
+const className = result.predicted_class_name ||
+  `Unmapped model class ${result.predicted_class}`;
 
   return (
     <>
       <p>Model: {result.model}</p>
 
-    <h3 style={{ color: isIrrigation
-      ? String(result.predicted_class) === "1" ? "#22c55e"
-        : String(result.predicted_class) === "0" ? "#f59e0b" : undefined
-      : undefined }}>
-      {isIrrigation ? "Irrigation Status" : "Predicted Class"}: {className}
+    <h3>
+      Predicted Class: {className}
     </h3>
     {!result.class_mapping_verified && (
       <p role="note">
@@ -215,7 +205,6 @@ export default function IoTFertility() {
   const navigate = useNavigate();
 
   const [mlFertility, setMlFertility] = useState(null);
-  const [irrigation, setIrrigation] = useState(null);
   const [globalShap, setGlobalShap] = useState(null);
 
   const [loading, setLoading] = useState(false);
@@ -255,13 +244,6 @@ export default function IoTFertility() {
       )
     );
 
-  const validIrrigation =
-    validData &&
-    Number.isFinite(sensorData.moisture) &&
-    sensorData.moisture >= 0 &&
-    sensorData.moisture <= 100 &&
-    Number.isFinite(sensorData.temperature);
-
   useEffect(() => {
     let active = true;
 
@@ -278,14 +260,6 @@ export default function IoTFertility() {
           potassium: sensorData.potassium,
           ph: sensorData.ph,
         }),
-
-        validIrrigation
-          ? predictIrrigation({
-              soil_moisture: sensorData.moisture,
-              soil_temperature: sensorData.temperature,
-            })
-          : Promise.resolve(null),
-
         getGlobalExplanation(),
       ];
 
@@ -293,7 +267,7 @@ export default function IoTFertility() {
 
       if (!active) return;
 
-      const [fertilityResult, irrigationResult, globalResult] =
+      const [fertilityResult, globalResult] =
         results;
 
       if (fertilityResult.status === "fulfilled") {
@@ -302,15 +276,6 @@ export default function IoTFertility() {
         setMlFertility({
           error: fertilityResult.reason?.message ||
             "Fertility prediction failed.",
-        });
-      }
-
-      if (irrigationResult.status === "fulfilled") {
-        setIrrigation(irrigationResult.value);
-      } else {
-        setIrrigation({
-          error: irrigationResult.reason?.message ||
-            "Irrigation prediction failed.",
         });
       }
 
@@ -328,7 +293,7 @@ export default function IoTFertility() {
     return () => {
       active = false;
     };
-  }, [sensorData, validData, validIrrigation]);
+  }, [sensorData, validData]);
 
   if (!validData) {
     return (
@@ -462,30 +427,9 @@ export default function IoTFertility() {
         )}
       </div>
 
-      <div style={panel}>
-        <h2>03. Smart Irrigation Prediction</h2>
-
-        {!validIrrigation ? (
-          <p>Valid moisture and temperature readings required.</p>
-        ) : loading ? (
-          <p>Analysing irrigation requirements...</p>
-        ) : (
-          <PredictionResult result={irrigation} isIrrigation />
-        )}
-
-        <small>
-          Research prediction only. Does not control the pump.
-        </small>
-      </div>
-
       <GlobalImportance
-        title="04. Global SHAP – Soil Fertility"
+        title="03. Global SHAP – Soil Fertility"
         data={globalShap?.fertility}
-      />
-
-      <GlobalImportance
-        title="05. Global SHAP – Smart Irrigation"
-        data={globalShap?.irrigation_v2 ?? globalShap?.irrigation}
       />
 
       {error && <p style={{ color: "#dc2626" }}>{error}</p>}

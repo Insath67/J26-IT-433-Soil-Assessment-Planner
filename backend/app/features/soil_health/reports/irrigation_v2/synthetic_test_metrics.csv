@@ -1,0 +1,2 @@
+accuracy,balanced_accuracy,precision,recall,f1_score,irrigation_on_recall,roc_auc,average_precision
+1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0

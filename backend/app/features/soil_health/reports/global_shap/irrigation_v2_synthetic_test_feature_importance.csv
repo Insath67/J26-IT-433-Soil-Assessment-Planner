@@ -1,0 +1,3 @@
+feature,mean_absolute_shap,relative_importance_pct
+soil_moisture,0.4508958084118772,87.56939284845292
+soil_temperature,0.06400533883279408,12.430607151547083

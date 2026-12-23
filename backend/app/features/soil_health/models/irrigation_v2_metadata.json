@@ -5,15 +5,20 @@
         "soil_moisture",
         "soil_temperature"
     ],
-    "target": "irrigation",
+    "target": "target_class",
     "class_mapping": {
         "0": "Irrigation OFF",
         "1": "Irrigation ON"
     },
     "class_mapping_verified": false,
     "feature_units_verified": false,
-    "training_records": 2850,
+    "training_records": 3980,
     "testing_records": 718,
+    "original_records": 3588,
+    "synthetic_records": 1412,
+    "original_training_records": 2850,
+    "synthetic_training_records": 1130,
+    "synthetic_testing_records": 282,
     "training_feature_ranges": {
         "soil_moisture": {
             "min": 0.0,
@@ -25,7 +30,7 @@
         }
     },
     "selection_metric": "macro_f1",
-    "validation_method": "TimeSeriesSplit with 20-record gap",
+    "validation_method": "TimeSeriesSplit on original training records with 20-record gap; original and synthetic test sets reported separately",
     "test_metrics": {
         "accuracy": 1.0,
         "balanced_accuracy": 1.0,
@@ -36,5 +41,16 @@
         "roc_auc": 1.0,
         "average_precision": 1.0
     },
+    "synthetic_test_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "irrigation_on_recall": 1.0,
+        "roc_auc": 1.0,
+        "average_precision": 1.0
+    },
+    "synthetic_data_note": "Jittered donor samples with preserved labels; synthetic test scores are not independent field validation.",
     "deployment_validated": false
 }

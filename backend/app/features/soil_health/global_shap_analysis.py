@@ -1,5 +1,6 @@
 
 from pathlib import Path
+import argparse
 import json
 import joblib
 import shap
@@ -218,38 +219,53 @@ def analyze_fertility():
 def analyze_irrigation():
     model = load_model("irrigation_v2_model.joblib")
 
-    data = pd.read_excel(
-        DATA_DIR / "raw" / "irrigation_v2_raw.xlsx"
-    )
-
-    data.columns = [
-        str(col).strip().lower().replace(" ", "_")
-        for col in data.columns
-    ]
-
-    data = data.rename(columns={
-        "soil_tempertuer": "soil_temperature",
-        "soil_temperture": "soil_temperature"
-    })
-
     features = [
         "soil_moisture",
         "soil_temperature"
     ]
 
-    data = data.dropna(subset=features)
+    processed_dir = DATA_DIR / "processed"
+    original_test = pd.read_csv(
+        processed_dir / "irrigation_v2_original_test.csv"
+    )
+    synthetic_test = pd.read_csv(
+        processed_dir / "irrigation_v2_synthetic_test.csv"
+    )
+    training_data = pd.read_csv(
+        processed_dir / "irrigation_v2_final_training.csv"
+    )
 
     generate_global_shap(
         model=model,
-        data=data,
+        data=original_test,
         features=features,
-        name="irrigation_v2"
+        name="irrigation_v2",
+        background_data=training_data,
+    )
+
+    generate_global_shap(
+        model=model,
+        data=synthetic_test,
+        features=features,
+        name="irrigation_v2_synthetic_test",
+        background_data=training_data,
     )
 
 
 if __name__ == "__main__":
-    analyze_fertility()
-    analyze_irrigation()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--irrigation-only",
+        action="store_true",
+        help="Regenerate only irrigation global SHAP reports.",
+    )
+    arguments = parser.parse_args()
+
+    if arguments.irrigation_only:
+        analyze_irrigation()
+    else:
+        analyze_fertility()
+        analyze_irrigation()
 
     print("\n" + "=" * 60)
     print("GLOBAL SHAP ANALYSIS COMPLETED")

@@ -1,8 +1,11 @@
 
 numpy==2.5.3
 pandas==3.0.6
+openpyxl
+scikit-learn
 xgboost==3.4.1
 shap==0.52.0
+matplotlib
 python-dotenv==1.2.4
 requests==2.34.2
 fastapi==0.143.2

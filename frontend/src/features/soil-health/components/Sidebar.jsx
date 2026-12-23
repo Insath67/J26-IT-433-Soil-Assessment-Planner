@@ -6,7 +6,8 @@ import {
   Cpu,
   Sprout,
   Activity,
-  ArrowLeft
+  ArrowLeft,
+  Droplets,
 } from "lucide-react";
 
 function Sidebar() {
@@ -70,6 +71,19 @@ function Sidebar() {
      </div>
      <span className="nav-tag">IoT</span>
     </NavLink>
+
+        <NavLink
+          to="/soil-health/irrigation"
+          className={({ isActive }) =>
+            isActive ? "nav-item active" : "nav-item"
+          }
+        >
+          <div className="nav-item-left">
+            <Droplets size={19} />
+            <span>Smart Irrigation</span>
+          </div>
+          <span className="nav-tag">ML</span>
+        </NavLink>
 
         <NavLink
           to="/soil-health/history"
