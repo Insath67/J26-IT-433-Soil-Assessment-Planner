@@ -18,7 +18,7 @@ const panel = {
   borderRadius: 12,
 };
 
-function PredictionResult({ result }) {
+function PredictionResult({ result, isIrrigation = false }) {
   if (!result) return <p>No prediction available.</p>;
 
   if (result.error || result.status === "error") {
@@ -75,14 +75,25 @@ if (result.predicted_class == null) {
   return <p>{result.message || "Prediction unavailable."}</p>;
 }
 
-const className = result.predicted_class_name ||
-  `Unmapped model class ${result.predicted_class}`;
+const className = isIrrigation
+  ? String(result.predicted_class) === "0"
+    ? "Irrigation OFF"
+    : String(result.predicted_class) === "1"
+      ? "Irrigation ON"
+      : `Unmapped model class ${result.predicted_class}`
+  : result.predicted_class_name ||
+    `Unmapped model class ${result.predicted_class}`;
 
   return (
     <>
       <p>Model: {result.model}</p>
 
-    <h3>Predicted Class: {className}</h3>
+    <h3 style={{ color: isIrrigation
+      ? String(result.predicted_class) === "1" ? "#22c55e"
+        : String(result.predicted_class) === "0" ? "#f59e0b" : undefined
+      : undefined }}>
+      {isIrrigation ? "Irrigation Status" : "Predicted Class"}: {className}
+    </h3>
     {!result.class_mapping_verified && (
       <p role="note">
         The model class label has not been validated against its training data.
@@ -459,7 +470,7 @@ export default function IoTFertility() {
         ) : loading ? (
           <p>Analysing irrigation requirements...</p>
         ) : (
-          <PredictionResult result={irrigation} />
+          <PredictionResult result={irrigation} isIrrigation />
         )}
 
         <small>

@@ -5,8 +5,8 @@ export const mockSensorData = {
   phosphorus: 15,
   potassium: 100,
   ec: 1.24,
-  moisture: 62,
-  temperature: 22,
+  moisture: 46,
+  temperature: 13,
   source: "mock",
   connected: false,
 };
